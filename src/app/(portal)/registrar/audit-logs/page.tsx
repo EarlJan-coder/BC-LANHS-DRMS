@@ -18,6 +18,7 @@ export default async function RegistrarAuditLogsPage({ searchParams }: { searchP
       <DataTable title="Audit log" rows={auditTrail.rows}
         emptyMessage="No audit records found yet."
         columns={[
+          { key: "createdAt", label: "Date and time", render: (row) => row.createdAt },
           { key: "reference", label: "Reference", render: (row) => row.referenceId },
           { key: "action", label: "Action", render: (row) => row.action },
           { key: "role", label: "Role", render: (row) => roleLabel(row.actorRole) },
