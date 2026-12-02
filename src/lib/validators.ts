@@ -5,15 +5,15 @@ import { PASSWORD_REQUIREMENTS } from "@/lib/password-policy";
 import { CITIES } from "@/lib/ph-address";
 
 /**
- * Server-side guard for the cascading City → Barangay selects: reject pairs
- * that are not in the static dataset so a crafted POST cannot store an
- * address the profile form can never prefill.
+ * Server-side guard for the cascading City → Barangay selects. Custom city
+ * entries are accepted only when the caller explicitly marks that path.
  */
 export function refineAddressParts(
-  values: { addressCity?: string; addressBarangay?: string },
+  values: { addressCity?: string; addressBarangay?: string; addressCityCustom?: boolean },
   ctx: z.RefinementCtx,
 ) {
   if (!values.addressCity) return;
+  if (values.addressCityCustom) return;
   const barangays = CITIES[values.addressCity];
   if (!barangays) {
     ctx.addIssue({ code: "custom", path: ["addressCity"], message: "Select a city from the list." });
@@ -111,6 +111,7 @@ export const profileUpdateSchema = z.object({
     .max(40, "Last school year attended must be 40 characters or fewer.")
     .optional(),
   addressCity: z.string().trim().min(1, "City is required.").max(100).optional(),
+  addressCityCustom: z.boolean().optional(),
   addressBarangay: z.string().trim().min(1, "Barangay is required.").max(100).optional(),
   addressStreetLine: z.string().trim().min(1, "House no. / street is required.").max(500).optional(),
 }).superRefine(refineAddressParts);
@@ -183,10 +184,42 @@ export const userCreateSchema = z
     role: z.enum(["registrar", "student"]),
     lrn: z.string().trim().max(30).optional(),
     studentStatus: z.enum(["student", "alumni"]).optional(),
+    currentSchoolYear: z.string().trim().max(40, "Current school year must be 40 characters or fewer.").optional(),
+    lastSchoolYearAttended: z.string().trim().max(40, "Last school year attended must be 40 characters or fewer.").optional(),
   })
   .superRefine((value, ctx) => {
     if (value.role === "student" && value.studentStatus !== "alumni" && !value.lrn) {
       ctx.addIssue({ code: "custom", path: ["lrn"], message: "LRN is required for student accounts." });
+    }
+  });
+
+export const userAccountUpdateSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(191),
+    firstName: z.string().trim().min(1, "First name is required.").max(100),
+    lastName: z.string().trim().min(1, "Last name is required.").max(100),
+    lrn: z.string().trim().max(30).optional(),
+    studentStatus: z.enum(["student", "alumni", "transferee"]).optional(),
+    currentSchoolYear: z.string().trim().max(40, "Current school year must be 40 characters or fewer.").optional(),
+    lastSchoolYearAttended: z.string().trim().max(40, "Last school year attended must be 40 characters or fewer.").optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.studentStatus) return;
+    const lrn = value.lrn?.trim();
+    if (value.studentStatus !== "alumni") {
+      if (!lrn || !/^\d{12}$/.test(lrn)) {
+        ctx.addIssue({ code: "custom", path: ["lrn"], message: "Enter the student's 12-digit LRN." });
+      }
+      if (!value.currentSchoolYear?.trim()) {
+        ctx.addIssue({ code: "custom", path: ["currentSchoolYear"], message: "Enter the current school year." });
+      }
+    } else {
+      if (lrn && !/^\d{12}$/.test(lrn)) {
+        ctx.addIssue({ code: "custom", path: ["lrn"], message: "Enter a 12-digit LRN or leave it blank." });
+      }
+      if (!value.lastSchoolYearAttended?.trim()) {
+        ctx.addIssue({ code: "custom", path: ["lastSchoolYearAttended"], message: "Enter the last school year attended." });
+      }
     }
   });
 

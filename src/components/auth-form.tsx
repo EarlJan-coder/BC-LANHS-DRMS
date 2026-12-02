@@ -13,6 +13,8 @@ import { PRIVACY_NOTICE, TERMS_DOCUMENT, type LegalDocumentKey } from "@/lib/leg
 import { meetsPasswordPolicy } from "@/lib/password-policy";
 import { CITY_NAMES, barangaysFor } from "@/lib/ph-address";
 
+const OTHER_CITY = "__other__";
+
 type AuthFormMode = "login" | "signup";
 
 export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) {
@@ -47,6 +49,8 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
 
     const formData = new FormData(event.currentTarget);
     const signupEmail = isSignup ? String(formData.get("email") ?? "") : "";
+    const cityChoice = String(formData.get("addressCity") ?? "");
+    const customCity = cityChoice === OTHER_CITY;
 
     if (isSignup && formData.get("password") !== formData.get("confirmPassword")) {
       setError("Those passwords do not match.");
@@ -63,8 +67,9 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
         lastName: formData.get("lastName"),
         suffix: formData.get("suffix"),
         phone: formData.get("phone"),
-        addressCity: formData.get("addressCity"),
-        addressBarangay: formData.get("addressBarangay"),
+        addressCity: customCity ? formData.get("addressCityOther") : cityChoice,
+        addressCityCustom: customCity,
+        addressBarangay: customCity ? formData.get("addressBarangayOther") : formData.get("addressBarangay"),
         addressStreetLine: formData.get("addressStreetLine"),
         studentStatus: formData.get("studentStatus"),
         currentSchoolYear: formData.get("currentSchoolYear") ?? "",
@@ -113,7 +118,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
 
   if (isSignup && success) {
     return (
-      <Card className="p-6 sm:p-7">
+      <Card className={isSignup ? "rounded-2xl border-slate-200 p-5 shadow-sm sm:p-7" : "p-6 sm:p-7"}>
         <section role="status" aria-live="polite" className="grid gap-5">
           <div className="flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-800">
@@ -151,8 +156,8 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
   }
 
   return (
-    <Card className="p-6 sm:p-7">
-      <form onSubmit={submit} className="grid gap-4">
+    <Card className={isSignup ? "rounded-2xl border-slate-200 p-5 shadow-sm sm:p-7" : "p-6 sm:p-7"}>
+      <form onSubmit={submit} className={isSignup ? "grid gap-5" : "grid gap-4"}>
         {isSignup ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -195,7 +200,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
               <Input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={30} />
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="addressCity">
                   City <Required />
                 </Label>
@@ -217,29 +222,40 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
                       {city}
                     </option>
                   ))}
+                  <option value={OTHER_CITY}>Other</option>
                 </Select>
+                {addressCity === OTHER_CITY ? (
+                  <>
+                    <Label htmlFor="addressCityOther">City / municipality <Required /></Label>
+                    <Input id="addressCityOther" name="addressCityOther" required maxLength={100} placeholder="Enter your city or municipality" />
+                  </>
+                ) : null}
               </div>
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="addressBarangay">
                   Barangay <Required />
                 </Label>
-                <Select
-                  id="addressBarangay"
-                  name="addressBarangay"
-                  required
-                  disabled={!addressCity}
-                  value={addressBarangay}
-                  onChange={(event) => setAddressBarangay(event.target.value)}
-                >
-                  <option value="" disabled>
-                    {addressCity ? "Select a barangay" : "Select a city first"}
-                  </option>
-                  {barangaysFor(addressCity).map((barangay) => (
-                    <option key={barangay} value={barangay}>
-                      {barangay}
+                {addressCity === OTHER_CITY ? (
+                  <Input id="addressBarangay" name="addressBarangayOther" required maxLength={100} placeholder="Enter your barangay" />
+                ) : (
+                  <Select
+                    id="addressBarangay"
+                    name="addressBarangay"
+                    required
+                    disabled={!addressCity}
+                    value={addressBarangay}
+                    onChange={(event) => setAddressBarangay(event.target.value)}
+                  >
+                    <option value="" disabled>
+                      {addressCity ? "Select a barangay" : "Select a city first"}
                     </option>
-                  ))}
-                </Select>
+                    {barangaysFor(addressCity).map((barangay) => (
+                      <option key={barangay} value={barangay}>
+                        {barangay}
+                      </option>
+                    ))}
+                  </Select>
+                )}
               </div>
             </div>
             <div className="grid gap-2">
@@ -255,16 +271,38 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
                 placeholder="123 Mabini St."
               />
             </div>
-            <section className="grid gap-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-              <div className="grid gap-2">
-                <Label htmlFor="studentStatus">Student status <Required /></Label>
-                <Select id="studentStatus" name="studentStatus" value={studentStatus} onChange={(event) => setStudentStatus(event.target.value)} aria-describedby="student-status-hint" required>
-                  <option value="" disabled>Select status</option>
-                  <option value="student">Student</option>
-                  <option value="alumni">Alumni</option>
-                </Select>
-                <p id="student-status-hint" className="text-xs leading-5 text-slate-500">Choose the option that best describes your current school status.</p>
-              </div>
+            <section className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+              <fieldset className="grid gap-3" aria-describedby="student-status-hint">
+                <legend className="text-sm font-medium text-slate-700">Student status <Required /></legend>
+                <p id="student-status-hint" className="-mt-1 text-xs leading-5 text-slate-500">Choose the option that best describes your current school status.</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[
+                    { value: "student", title: "Current student", description: "Currently attending LANHS" },
+                    { value: "alumni", title: "Alumni", description: "Previously attended LANHS" },
+                  ].map(({ value, title, description }) => (
+                    <label
+                      key={value}
+                      htmlFor={`student-status-${value}`}
+                      className={`flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border bg-white p-3.5 transition-colors focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 ${studentStatus === value ? "border-brand" : "border-slate-200 hover:border-slate-300"}`}
+                    >
+                      <input
+                        id={`student-status-${value}`}
+                        className="mt-0.5 size-4 shrink-0 accent-brand"
+                        type="radio"
+                        name="studentStatus"
+                        value={value}
+                        checked={studentStatus === value}
+                        onChange={(event) => setStudentStatus(event.target.value)}
+                        required={value === "student"}
+                      />
+                      <span>
+                        <span className="block text-sm font-semibold text-slate-900">{title}</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">{description}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               {studentStatus === "student" ? (
                 <div className="grid gap-2 border-t border-slate-200 pt-4">
                   <Label htmlFor="currentSchoolYear">Current school year <Required /></Label>

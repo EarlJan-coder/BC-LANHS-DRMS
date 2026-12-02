@@ -240,13 +240,26 @@ export function PortalShell({
                 <Link
                   href={item.href}
                   prefetch={false}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex h-10 items-center gap-3 rounded-md border-l-2 px-3 text-[13px] font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-                    active ? "border-brand bg-rose-50/70 text-brand" : "border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-950",
+                    "group relative flex h-11 items-center rounded-lg border px-2 text-[13px] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+                    active
+                      ? "border-[#e9dfd9] bg-[#f6f1ed] text-[#302724]"
+                      : "border-transparent text-slate-600 hover:bg-slate-100/80 hover:text-slate-950",
                   )}
                 >
-                  <LinkPendingContent icon={<Icon className="h-4 w-4" aria-hidden />} className="gap-3">
-                    <span className="truncate">{item.label}</span>
+                  <LinkPendingContent
+                    icon={
+                      <span className={cn(
+                        "grid h-8 w-8 shrink-0 place-items-center rounded-md transition-colors",
+                        active ? "bg-white text-brand shadow-sm ring-1 ring-[#7f1d1d]/10" : "text-slate-500 group-hover:bg-white group-hover:text-slate-900",
+                      )}>
+                        <Icon className="h-4 w-4" aria-hidden />
+                      </span>
+                    }
+                    className="w-full gap-3 [&>span:last-child]:flex-1"
+                  >
+                    <span className={cn("truncate", active && "font-semibold")}>{item.label}</span>
                   </LinkPendingContent>
                 </Link>
               </Fragment>
@@ -303,13 +316,26 @@ export function PortalShell({
                   href={item.href}
                   prefetch={false}
                   onClick={closeMobileMenu}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex h-10 items-center gap-3 rounded-md border-l-2 px-3 text-[13px] font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-                    active ? "border-brand bg-rose-50/70 text-brand" : "border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-950",
+                    "group relative flex h-11 items-center rounded-lg border px-2 text-[13px] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+                    active
+                      ? "border-[#e9dfd9] bg-[#f6f1ed] text-[#302724]"
+                      : "border-transparent text-slate-600 hover:bg-slate-100/80 hover:text-slate-950",
                   )}
                 >
-                  <LinkPendingContent icon={<Icon className="h-4 w-4" aria-hidden />} className="gap-3">
-                    <span className="truncate">{item.label}</span>
+                  <LinkPendingContent
+                    icon={
+                      <span className={cn(
+                        "grid h-8 w-8 shrink-0 place-items-center rounded-md transition-colors",
+                        active ? "bg-white text-brand shadow-sm ring-1 ring-[#7f1d1d]/10" : "text-slate-500 group-hover:bg-white group-hover:text-slate-900",
+                      )}>
+                        <Icon className="h-4 w-4" aria-hidden />
+                      </span>
+                    }
+                    className="w-full gap-3 [&>span:last-child]:flex-1"
+                  >
+                    <span className={cn("truncate", active && "font-semibold")}>{item.label}</span>
                   </LinkPendingContent>
                 </Link>
               </Fragment>

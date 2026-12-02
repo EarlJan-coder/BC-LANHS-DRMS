@@ -73,9 +73,16 @@ export type StudentView = {
 export type UserView = {
   id: string;
   name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   role: string;
   rawRole: UserRole;
+  studentId: string | null;
+  studentType: string | null;
+  lrn: string;
+  currentSchoolYear: string;
+  lastSchoolYearAttended: string;
   registrationStatus: RegistrationStatus;
   status: string;
   rawStatus: string;

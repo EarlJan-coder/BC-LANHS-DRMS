@@ -1,5 +1,6 @@
 import { Resend } from "resend";
-import { APP_NAME, SCHOOL_NAME } from "@/lib/constants";
+import { APP_NAME, ROLE_LABELS, SCHOOL_NAME } from "@/lib/constants";
+import type { UserRole } from "@/db/schema";
 import { renderWorkflowEmailHtml } from "@/lib/email-template";
 import { getSystemSettings } from "@/lib/services/system-settings";
 
@@ -31,13 +32,14 @@ async function sendRequestNotificationEmail(input: {
   }
 
   try {
-    await resend.emails.send({
+    const result = await resend.emails.send({
       from: await resolveEmailFrom(),
       to: input.to,
       subject: input.subject,
       text: input.message,
       html: input.html,
     });
+    if (result.error) return { ok: false, reason: result.error.message };
   } catch (error) {
     return { ok: false, reason: error instanceof Error ? error.message : "Unable to send email." };
   }
@@ -109,6 +111,38 @@ export async function sendRegistrationDecisionEmail(input: {
 }) {
   const content = buildRegistrationDecisionEmailContent(input);
   return sendRequestNotificationEmail({ to: input.to, ...content });
+}
+
+export async function sendTemporaryAccountCredentialsEmail(input: {
+  to: string;
+  name: string;
+  role: UserRole;
+  temporaryPassword: string;
+}) {
+  const loginUrl = registrationLoginUrl();
+  const instruction = "An account has been created for you by the LANHS administrator. Sign in with the email and temporary password below. You will be asked to change the password after your first sign-in.";
+  const credentials = [
+    `Email: ${input.to}`,
+    `Role: ${ROLE_LABELS[input.role]}`,
+    `Temporary password: ${input.temporaryPassword}`,
+    `Sign in: ${loginUrl}`,
+  ].join("\n");
+
+  return sendRequestNotificationEmail({
+    to: input.to,
+    subject: "Your LANHS DRMS account is ready",
+    message: [`Good day ${input.name},`, "", instruction, "", credentials, "", `${SCHOOL_NAME} Registrar`, APP_NAME].join("\n"),
+    html: renderWorkflowEmailHtml({
+      studentName: input.name,
+      details: [
+        { label: "Email", value: input.to },
+        { label: "Role", value: ROLE_LABELS[input.role] },
+        { label: "Temporary password", value: input.temporaryPassword },
+      ],
+      instruction,
+      action: { label: "Sign in", href: loginUrl },
+    }),
+  });
 }
 
 export function buildRegistrationDecisionEmailContent(input: {

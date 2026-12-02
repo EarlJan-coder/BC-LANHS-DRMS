@@ -29,8 +29,6 @@ export default async function StudentProfilePage() {
             middleName={profile.middleName}
             lastName={profile.lastName}
             suffix={profile.suffix}
-            birthDate={profile.birthDate}
-            gender={profile.gender}
             email={profile.email}
             contactNumber={profile.contactNumber}
             address={profile.address}

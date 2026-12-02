@@ -1,21 +1,21 @@
 "use client";
 
-import { Pencil, Save, X } from "lucide-react";
+import { Pencil, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Required, Select } from "@/components/ui/input";
-import { FormattedDateInput } from "@/components/ui/formatted-date-input";
+import { Modal } from "@/components/ui/modal";
 import { CITY_NAMES, barangaysFor, parseAddress } from "@/lib/ph-address";
+
+const OTHER_CITY = "__other__";
 
 export function ProfileUpdateForm({
   firstName,
   middleName,
   lastName,
   suffix,
-  birthDate,
-  gender,
   email,
   contactNumber,
   address,
@@ -27,8 +27,6 @@ export function ProfileUpdateForm({
   middleName: string;
   lastName: string;
   suffix: string;
-  birthDate: string;
-  gender: string;
   email: string;
   contactNumber: string;
   address: string;
@@ -39,19 +37,38 @@ export function ProfileUpdateForm({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [birthDateValue, setBirthDateValue] = useState(birthDate);
+  const [formVersion, setFormVersion] = useState(0);
   const initialAddress = parseAddress(editableValue(address));
-  const [addressCity, setAddressCity] = useState(initialAddress.city);
+  const initialCityIsCustom = Boolean(initialAddress.city && !CITY_NAMES.includes(initialAddress.city));
+  const [addressCity, setAddressCity] = useState(initialCityIsCustom ? OTHER_CITY : initialAddress.city);
+  const [customCity, setCustomCity] = useState(initialCityIsCustom ? initialAddress.city : "");
   const [addressBarangay, setAddressBarangay] = useState(initialAddress.barangay);
   const [addressStreetLine, setAddressStreetLine] = useState(initialAddress.streetLine);
+  const addressCityValue = addressCity === OTHER_CITY ? customCity : addressCity;
 
   // Address fields are only required (and only sent) once the student starts
   // editing the address. A legacy free-text address must not block editing
   // the school year — the whole point of the no_school_year unblock flow.
   const addressDirty =
-    addressCity !== initialAddress.city ||
+    addressCityValue !== initialAddress.city ||
     addressBarangay !== initialAddress.barangay ||
     addressStreetLine !== initialAddress.streetLine;
+
+  function openModal() {
+    const latestAddress = parseAddress(editableValue(address));
+    const latestCityIsCustom = Boolean(latestAddress.city && !CITY_NAMES.includes(latestAddress.city));
+    setAddressCity(latestCityIsCustom ? OTHER_CITY : latestAddress.city);
+    setCustomCity(latestCityIsCustom ? latestAddress.city : "");
+    setAddressBarangay(latestAddress.barangay);
+    setAddressStreetLine(latestAddress.streetLine);
+    setFormVersion((version) => version + 1);
+    setOpen(true);
+  }
+
+  function closeModal() {
+    if (saving) return;
+    setOpen(false);
+  }
 
   // onSubmit (not <form action>): form actions suppress mid-flight state and
   // auto-reset uncontrolled fields on completion (same fix as auth-form).
@@ -69,14 +86,13 @@ export function ProfileUpdateForm({
           middleName: formData.get("middleName") ?? undefined,
           lastName: formData.get("lastName"),
           suffix: formData.get("suffix") ?? undefined,
-          birthDate: formData.get("birthDate") ?? undefined,
-          gender: formData.get("gender") ?? undefined,
           contactNumber: formData.get("contactNumber") ?? undefined,
           email: formData.get("email") ?? undefined,
           lastSchoolYearAttended: formData.get("lastSchoolYearAttended") ?? undefined,
           ...(addressDirty
             ? {
-                addressCity,
+                addressCity: addressCityValue,
+                addressCityCustom: addressCity === OTHER_CITY,
                 addressBarangay,
                 addressStreetLine,
               }
@@ -106,41 +122,21 @@ export function ProfileUpdateForm({
 
   return (
     <>
-      <Button type="button" tone="secondary" size="sm" className={triggerClassName} onClick={() => setOpen(true)} aria-label="Edit profile">
+      <Button type="button" tone="secondary" size="sm" className={triggerClassName} onClick={openModal} aria-label="Edit profile">
         <Pencil className="h-4 w-4" aria-hidden />
         Edit
       </Button>
 
-      {open ? (
-        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/50 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="edit-profile-title"
-            className="w-full max-w-md overflow-hidden rounded-lg border border-border bg-white shadow-xl"
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
-              <div>
-                <h2 id="edit-profile-title" className="text-lg font-semibold text-slate-950">
-                  Edit profile details
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">Update your contact, address, and school year details.</p>
-              </div>
-              <Button
-                type="button"
-                tone="ghost"
-                size="icon"
-                onClick={() => setOpen(false)}
-                disabled={saving}
-                aria-label="Close edit profile dialog"
-              >
-                <X className="h-4 w-4" aria-hidden />
-              </Button>
-            </div>
-
-            <form onSubmit={submit}>
+      <Modal
+        open={open}
+        onClose={closeModal}
+        title="Edit profile details"
+        description="Update your contact, address, and school year details."
+        className="max-w-2xl"
+      >
+            <form key={formVersion} onSubmit={submit} className="space-y-5">
               <fieldset disabled={saving} className="contents">
-            <div className="grid max-h-[70vh] gap-4 overflow-y-auto px-5 py-5">
+                <div className="grid gap-4">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-2">
                       <Label htmlFor="profile-firstName">First name <Required /></Label>
@@ -157,17 +153,6 @@ export function ProfileUpdateForm({
                     <div className="grid gap-2">
                       <Label htmlFor="profile-suffix">Suffix</Label>
                       <Input id="profile-suffix" name="suffix" defaultValue={suffix} maxLength={60} disabled={!hasStudentRecord} />
-                    </div>
-                    <div className="grid gap-2">
-                      <Label htmlFor="profile-birthDate">Birth date</Label>
-                      <FormattedDateInput id="profile-birthDate" label="birth date" name="birthDate" value={birthDateValue} onChange={setBirthDateValue} disabled={!hasStudentRecord} />
-                    </div>
-                    <div className="grid gap-2">
-                      <Label htmlFor="profile-gender">Gender</Label>
-                      <Select id="profile-gender" name="gender" defaultValue={gender} disabled={!hasStudentRecord}>
-                        <option value="">Select gender</option>
-                        {[...new Set(["Male", "Female", ...(gender && !["Male", "Female"].includes(gender) ? [gender] : [])])].map((value) => <option key={value} value={value}>{value}</option>)}
-                      </Select>
                     </div>
                   </div>
                   <div className="grid gap-2">
@@ -186,18 +171,19 @@ export function ProfileUpdateForm({
                   </div>
 
                   <div className="grid gap-2 sm:grid-cols-2">
-                    <div className="grid gap-2">
+                    <div className="grid content-start gap-2">
                       <Label htmlFor="profile-addressCity">
                         City {addressDirty ? <Required /> : null}
                       </Label>
                       <Select
                         id="profile-addressCity"
-                        name="addressCity"
+                        name="addressCitySelection"
                         required={addressDirty}
                         disabled={!hasStudentRecord}
                         value={addressCity}
                         onChange={(event) => {
                           setAddressCity(event.target.value);
+                          setCustomCity("");
                           setAddressBarangay("");
                         }}
                       >
@@ -209,29 +195,59 @@ export function ProfileUpdateForm({
                             {city}
                           </option>
                         ))}
+                        <option value={OTHER_CITY}>Other</option>
                       </Select>
+                      {addressCity === OTHER_CITY ? (
+                        <>
+                          <Label htmlFor="profile-addressCityOther">
+                            City / municipality {addressDirty ? <Required /> : null}
+                          </Label>
+                          <Input
+                            id="profile-addressCityOther"
+                            value={customCity}
+                            onChange={(event) => setCustomCity(event.target.value)}
+                            maxLength={100}
+                            required={addressDirty}
+                            disabled={!hasStudentRecord}
+                            placeholder="Enter your city or municipality"
+                          />
+                        </>
+                      ) : null}
                     </div>
-                    <div className="grid gap-2">
+                    <div className="grid content-start gap-2">
                       <Label htmlFor="profile-addressBarangay">
                         Barangay {addressDirty ? <Required /> : null}
                       </Label>
-                      <Select
-                        id="profile-addressBarangay"
-                        name="addressBarangay"
-                        required={addressDirty}
-                        disabled={!hasStudentRecord || !addressCity}
-                        value={addressBarangay}
-                        onChange={(event) => setAddressBarangay(event.target.value)}
-                      >
-                        <option value="" disabled>
-                          {addressCity ? "Select a barangay" : "Select a city first"}
-                        </option>
-                        {barangaysFor(addressCity).map((barangay) => (
-                          <option key={barangay} value={barangay}>
-                            {barangay}
+                      {addressCity === OTHER_CITY ? (
+                        <Input
+                          id="profile-addressBarangay"
+                          name="addressBarangay"
+                          value={addressBarangay}
+                          onChange={(event) => setAddressBarangay(event.target.value)}
+                          maxLength={100}
+                          required={addressDirty}
+                          disabled={!hasStudentRecord}
+                          placeholder="Enter your barangay"
+                        />
+                      ) : (
+                        <Select
+                          id="profile-addressBarangay"
+                          name="addressBarangay"
+                          required={addressDirty}
+                          disabled={!hasStudentRecord || !addressCity}
+                          value={addressBarangay}
+                          onChange={(event) => setAddressBarangay(event.target.value)}
+                        >
+                          <option value="" disabled>
+                            {addressCity ? "Select a barangay" : "Select a city first"}
                           </option>
-                        ))}
-                      </Select>
+                          {barangaysFor(addressCity).map((barangay) => (
+                            <option key={barangay} value={barangay}>
+                              {barangay}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
                     </div>
                   </div>
 
@@ -274,8 +290,8 @@ export function ProfileUpdateForm({
                 </div>
               </fieldset>
 
-              <div className="flex flex-col-reverse gap-2 border-t border-border bg-slate-50 px-5 py-4 sm:flex-row sm:justify-end">
-                <Button type="button" tone="secondary" onClick={() => setOpen(false)} disabled={saving}>
+              <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
+                <Button type="button" tone="secondary" onClick={closeModal} disabled={saving}>
                   Cancel
                 </Button>
                 <Button type="submit" tone="success" loading={saving}>
@@ -284,9 +300,7 @@ export function ProfileUpdateForm({
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      ) : null}
+      </Modal>
     </>
   );
 }

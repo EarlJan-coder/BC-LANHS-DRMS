@@ -318,8 +318,8 @@ export function barangaysFor(city: string): string[] {
 
 /**
  * Split a stored address back into parts. Inverse of {@link composeAddress}
- * for composed values; legacy free-text addresses come back whole as the
- * street line with empty city/barangay.
+ * for listed and custom cities; legacy free-text addresses come back whole as
+ * the street line with empty city/barangay.
  */
 export function parseAddress(composed: string): {
   streetLine: string;
@@ -335,6 +335,8 @@ export function parseAddress(composed: string): {
 
   const last = segments[segments.length - 1];
   if (CITY_NAMES.includes(last)) {
+    city = segments.pop() ?? "";
+  } else if (segments.length >= 3 && segments[segments.length - 2]?.startsWith("Brgy. ")) {
     city = segments.pop() ?? "";
   }
 

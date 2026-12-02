@@ -34,6 +34,8 @@ export async function createPortalAccount(input: {
   role: UserRole;
   lrn?: string;
   studentStatus?: "student" | "alumni";
+  currentSchoolYear?: string;
+  lastSchoolYearAttended?: string;
 }): Promise<{ id: string; email: string; role: UserRole; temporaryPassword: string }> {
   if (input.role === "admin") {
     throw new AppError("Administrator accounts cannot be created here.", 400);
@@ -88,6 +90,10 @@ export async function createPortalAccount(input: {
           lastName: input.lastName,
           email: input.email,
           studentType: input.studentStatus === "alumni" ? "alumni" : "current",
+          status: input.studentStatus === "alumni" ? "alumni" : "enrolled",
+          enrollmentStatus: input.studentStatus === "alumni" ? "alumni" : "enrolled",
+          currentSchoolYear: input.studentStatus === "alumni" ? null : input.currentSchoolYear?.trim() || null,
+          lastSchoolYearAttended: input.studentStatus === "alumni" ? input.lastSchoolYearAttended?.trim() || null : null,
         });
       }
 
@@ -98,6 +104,75 @@ export async function createPortalAccount(input: {
   } catch (error) {
     if (postgresCode(error) === "23505") {
       throw new AppError("An account already uses that email.", 409);
+    }
+    throw error;
+  }
+}
+
+export async function updatePortalAccount(
+  userId: string,
+  input: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    lrn?: string;
+    studentStatus?: "student" | "alumni" | "transferee";
+    currentSchoolYear?: string;
+    lastSchoolYearAttended?: string;
+  },
+): Promise<{ id: string; email: string; role: UserRole }> {
+  const db = getDb();
+
+  try {
+    return await db.transaction(async (tx) => {
+      const target = await tx.query.users.findFirst({ where: eq(users.id, userId) });
+      if (!target) throw new AppError("Account not found.", 404);
+      if (target.role === "admin") throw new AppError("The administrator account cannot be edited here.", 403);
+
+      const duplicate = await tx.query.users.findFirst({ where: eq(users.email, input.email) });
+      if (duplicate && duplicate.id !== userId) {
+        throw new AppError("Another account already uses that email.", 409);
+      }
+
+      if (target.role === "student") {
+        if (!input.studentStatus) throw new AppError("Select the student's status.", 400);
+        const student = await tx.query.students.findFirst({ where: eq(students.userId, userId) });
+        if (!student) throw new AppError("No student record is linked to this account.", 409);
+
+        const isAlumni = input.studentStatus === "alumni";
+        const isTransferee = input.studentStatus === "transferee";
+        const lrn = input.lrn?.trim() || null;
+        await tx
+          .update(users)
+          .set({ email: input.email, firstName: input.firstName, lastName: input.lastName, lrn, updatedAt: new Date() })
+          .where(eq(users.id, userId));
+        await tx
+          .update(students)
+          .set({
+            email: input.email,
+            firstName: input.firstName,
+            lastName: input.lastName,
+            lrn,
+            studentType: isAlumni ? "alumni" : isTransferee ? "transferee" : "current",
+            status: isAlumni ? "alumni" : "enrolled",
+            enrollmentStatus: isAlumni ? "alumni" : "enrolled",
+            currentSchoolYear: isAlumni ? null : input.currentSchoolYear?.trim() || null,
+            lastSchoolYearAttended: isAlumni ? input.lastSchoolYearAttended?.trim() || null : null,
+            updatedAt: new Date(),
+          })
+          .where(eq(students.id, student.id));
+      } else {
+        await tx
+          .update(users)
+          .set({ email: input.email, firstName: input.firstName, lastName: input.lastName, updatedAt: new Date() })
+          .where(eq(users.id, userId));
+      }
+
+      return { id: target.id, email: input.email, role: target.role };
+    });
+  } catch (error) {
+    if (postgresCode(error) === "23505") {
+      throw new AppError("Another account already uses that email.", 409);
     }
     throw error;
   }

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
@@ -389,6 +389,7 @@ export async function listStudentViews(options: PageOptions | { all?: true } = {
       contactNumber: students.contactNumber,
       address: students.address,
       lastSchoolYearAttended: students.lastSchoolYearAttended,
+      studentType: students.studentType,
       enrollmentStatus: students.enrollmentStatus,
     })
     .from(students)
@@ -424,7 +425,10 @@ export async function listStudentViews(options: PageOptions | { all?: true } = {
     contactNumber: row.contactNumber ?? "",
     address: row.address ?? "",
     lastSchoolYearAttended: row.lastSchoolYearAttended ?? "",
-    status: row.enrollmentStatus,
+    // studentType is the authoritative academic classification for accounts
+    // created as alumni. Older records may still have the default
+    // enrollmentStatus="enrolled", so let the alumni type take precedence.
+    status: row.studentType === "alumni" || row.enrollmentStatus === "alumni" ? "alumni" : row.enrollmentStatus,
   }));
   if ("page" in options) return makePaged(views, total, options.page, options.pageSize);
   return views;
@@ -620,16 +624,49 @@ export async function listUserViews(options: PageOptions | { all?: true } = {}):
     rows = await baseQuery.limit(100);
   }
 
-  const views = rows.map<UserView>((row) => ({
-    id: row.id,
-    name: `${row.firstName} ${row.lastName}`,
-    email: row.email,
-    role: ROLE_LABELS[row.role],
-    rawRole: row.role,
-    registrationStatus: row.registrationStatus,
-    status: row.status === "active" && row.isActive ? "Active" : row.status,
-    rawStatus: row.status,
-  }));
+  const studentRows = rows.some((row) => row.role === "student")
+    ? await db
+      .select({
+        id: students.id,
+        userId: students.userId,
+        studentType: students.studentType,
+        enrollmentStatus: students.enrollmentStatus,
+        lrn: students.lrn,
+        currentSchoolYear: students.currentSchoolYear,
+        lastSchoolYearAttended: students.lastSchoolYearAttended,
+      })
+      .from(students)
+      .where(inArray(students.userId, rows.filter((row) => row.role === "student").map((row) => row.id)))
+      .orderBy(asc(students.createdAt))
+    : [];
+  const studentByUserId = new Map<string, (typeof studentRows)[number]>();
+  for (const student of studentRows) {
+    if (student.userId && !studentByUserId.has(student.userId)) studentByUserId.set(student.userId, student);
+  }
+
+  const views = rows.map<UserView>((row) => {
+    const student = studentByUserId.get(row.id);
+    const isAlumni = student?.studentType === "alumni" || student?.enrollmentStatus === "alumni";
+    return {
+      id: row.id,
+      name: `${row.firstName} ${row.lastName}`,
+      firstName: row.firstName,
+      lastName: row.lastName,
+      email: row.email,
+      role: ROLE_LABELS[row.role],
+      rawRole: row.role,
+      studentId: student?.id ?? null,
+      studentType: student
+        ? isAlumni ? "Alumni" : student.studentType === "transferee" ? "Transferee" : "Current student"
+        : null,
+      lrn: student?.lrn ?? row.lrn ?? "",
+      currentSchoolYear: student?.currentSchoolYear ?? "",
+      lastSchoolYearAttended: student?.lastSchoolYearAttended ?? "",
+      registrationStatus: row.registrationStatus,
+      status: row.status === "active" && row.isActive ? "Active" : row.status,
+      rawStatus: row.status,
+    };
+  });
   if ("page" in options) return makePaged(views, total, options.page, options.pageSize);
   return views;
 }

@@ -1,13 +1,12 @@
 import { AddAccountForm } from "@/components/add-account-form";
 import { DataTable } from "@/components/data-table";
-import { ResetPasswordForm } from "@/components/reset-password-form";
+import { EditAccountModal } from "@/components/edit-account-modal";
 import { UserApprovalActions } from "@/components/user-approval-actions";
 import { UserStatusActions } from "@/components/user-status-actions";
-import { UserDeleteAction } from "@/components/user-delete-action";
 import { Pagination } from "@/components/ui/pagination";
 import { ButtonLink } from "@/components/ui/button";
 import { parsePage } from "@/lib/pagination";
-import { getStudentRecordIdsByUserIds, listStudentViews, listUserViews } from "@/lib/services/live-data";
+import { listStudentViews, listUserViews } from "@/lib/services/live-data";
 import { humanizeStatus, roleLabel } from "@/lib/utils";
 
 const REGISTRATION_LABELS: Record<string, string> = {
@@ -43,7 +42,6 @@ export default async function UserManagementPage({ searchParams }: { searchParam
     listUserViews({ page }),
     listStudentViews({ page: studentPage }),
   ]);
-  const studentIdsByUserId = await getStudentRecordIdsByUserIds(users.rows.filter((row) => row.rawRole === "student").map((row) => row.id));
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-7 pb-8">
@@ -78,6 +76,15 @@ export default async function UserManagementPage({ searchParams }: { searchParam
             { key: "email", label: "Email", render: (row) => <span className="text-slate-600">{row.email}</span> },
             { key: "role", label: "Role", render: (row) => <span className="inline-flex rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">{roleLabel(row.role)}</span> },
             {
+              key: "studentType",
+              label: "Student status",
+              render: (row) => row.rawRole !== "student"
+                ? <span className="text-slate-400">—</span>
+                : row.studentType
+                  ? <StatusPill kind="enrollment" value={row.studentType === "Current student" ? "enrolled" : row.studentType.toLowerCase()} />
+                  : <span className="text-slate-400">No linked record</span>,
+            },
+            {
               key: "registrationStatus",
               label: "Registration",
               render: (row) => <div className="flex min-w-40 flex-col items-start gap-2"><StatusPill kind="registration" value={row.registrationStatus} />{row.rawRole !== "admin" && row.registrationStatus === "pending" ? <UserApprovalActions userId={row.id} registrationStatus={row.registrationStatus} /> : null}</div>,
@@ -95,12 +102,9 @@ export default async function UserManagementPage({ searchParams }: { searchParam
               render: (row) => {
                 if (row.rawRole === "admin") return <span className="text-sm text-slate-400">—</span>;
                 if (row.rawRole === "student") {
-                  const studentId = studentIdsByUserId.get(row.id);
-                  return studentId
-                    ? <ButtonLink href={`/admin/users/${studentId}`} tone="secondary" size="sm">View</ButtonLink>
-                    : <span className="text-xs text-slate-500">No linked record</span>;
+                  return <div className="flex min-w-36 items-center gap-2"><EditAccountModal account={row} />{row.studentId ? <ButtonLink href={`/admin/users/${row.studentId}`} tone="secondary" size="sm">View</ButtonLink> : null}</div>;
                 }
-                return <div className="flex min-w-40 items-center gap-2"><ResetPasswordForm userId={row.id} email={row.email} /><UserDeleteAction userId={row.id} /></div>;
+                return <EditAccountModal account={row} />;
               },
             },
           ]}

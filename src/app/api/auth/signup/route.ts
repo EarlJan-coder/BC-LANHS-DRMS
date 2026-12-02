@@ -19,6 +19,7 @@ const signupSchema = z.object({
   suffix: z.enum(["None", "Jr.", "Sr.", "II", "III", "IV"]).default("None"),
   phone: z.string().trim().max(30).optional(),
   addressCity: z.string().trim().min(1, "City is required.").max(100),
+  addressCityCustom: z.boolean().optional(),
   addressBarangay: z.string().trim().min(1, "Barangay is required.").max(100),
   addressStreetLine: z.string().trim().min(1, "Street line is required.").max(500),
   studentStatus: z.enum(["student", "alumni"], { message: "Select whether you are a Student or Alumni." }),
@@ -112,6 +113,8 @@ export async function POST(request: Request) {
           city: values.addressCity,
         }),
         studentType: values.studentStatus === "alumni" ? "alumni" : "current",
+        status: values.studentStatus === "alumni" ? "alumni" : "enrolled",
+        enrollmentStatus: values.studentStatus === "alumni" ? "alumni" : "enrolled",
         currentSchoolYear: values.studentStatus === "student" ? values.currentSchoolYear : null,
         lastSchoolYearAttended: values.studentStatus === "alumni" ? values.lastSchoolYearAttended : null,
       });

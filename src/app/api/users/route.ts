@@ -6,6 +6,7 @@ import { recordAuditedAction } from "@/lib/services/audit-log";
 import { createPortalAccount, assertAdmin } from "@/lib/services/account-admin";
 import { userCreateSchema } from "@/lib/validators";
 import { AppError } from "@/lib/utils";
+import { sendTemporaryAccountCredentialsEmail } from "@/lib/email";
 
 export async function POST(request: Request) {
   try {
@@ -38,11 +39,28 @@ export async function POST(request: Request) {
       metadata: { email: created.email, role: created.role },
     });
 
+    let credentialsEmailSent = false;
+    try {
+      const emailResult = await sendTemporaryAccountCredentialsEmail({
+        to: created.email,
+        name: `${values.firstName} ${values.lastName}`,
+        role: created.role,
+        temporaryPassword: created.temporaryPassword,
+      });
+      credentialsEmailSent = emailResult.ok;
+      if (!emailResult.ok) {
+        console.warn("[users] Temporary account credentials email was not sent:", emailResult.reason ?? "unknown reason");
+      }
+    } catch (error) {
+      console.warn("[users] Temporary account credentials email failed:", error instanceof Error ? error.message : "unknown error");
+    }
+
     return NextResponse.json(
       {
         ok: true,
         user: { id: created.id, email: created.email, role: created.role },
         temporaryPassword: created.temporaryPassword,
+        credentialsEmailSent,
       },
       { status: 201 },
     );
