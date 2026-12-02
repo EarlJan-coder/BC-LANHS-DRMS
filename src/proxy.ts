@@ -48,7 +48,9 @@ function continuePageRequest(request: NextRequest) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    // Blob documents inherit this policy; same-origin framing is required for
+    // the app's generated PDF previews, while cross-origin framing stays blocked.
+    "frame-ancestors 'self'",
     ...(isProd ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 
