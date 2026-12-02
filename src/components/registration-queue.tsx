@@ -6,11 +6,19 @@ import type { PendingRegistrationView } from "@/lib/types";
 
 const columns = [
   { key: "name", label: "Applicant", render: (row: PendingRegistrationView) => row.name },
-  { key: "studentStatus", label: "Status", render: (row: PendingRegistrationView) => row.studentStatus },
+  {
+    key: "studentStatus",
+    label: "Status",
+    render: (row: PendingRegistrationView) => (
+      <span className={row.studentStatus === "Student" ? "inline-flex rounded-full bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-800" : row.studentStatus === "Alumni" ? "inline-flex rounded-full bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-800" : "inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"}>
+        {row.studentStatus}
+      </span>
+    ),
+  },
   { key: "schoolYear", label: "School year", render: (row: PendingRegistrationView) => row.schoolYear },
   { key: "lrn", label: "LRN", render: (row: PendingRegistrationView) => row.lrn },
   { key: "email", label: "Email", render: (row: PendingRegistrationView) => row.email },
-  { key: "actions", label: "Review", render: () => null },
+  { key: "actions", label: "Review", render: (row: PendingRegistrationView) => <RegistrationApproveActions registration={row} /> },
 ];
 
 export async function RegistrationQueue({ audience }: { audience: "Registrar" | "Admin" }) {
@@ -39,7 +47,7 @@ export async function RegistrationQueue({ audience }: { audience: "Registrar" | 
         columns={columns}
         rows={rows}
         emptyMessage="No registrations are waiting for review."
-        renderRow={(row) => <RegistrationApproveActions key={row.id} registration={row} />}
+        rowClassName={() => "hover:bg-rose-50/40"}
       />
     </div>
   );
