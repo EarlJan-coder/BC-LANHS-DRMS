@@ -47,6 +47,15 @@ export interface RequestEligibility {
   reason: EligibilityReason | null;
 }
 
+function schoolYearForRequest(student: typeof students.$inferSelect) {
+  // New registrations store a current student's year in currentSchoolYear;
+  // older records may only have lastSchoolYearAttended populated.
+  const schoolYear = student.studentType === "alumni"
+    ? student.lastSchoolYearAttended
+    : student.currentSchoolYear || student.lastSchoolYearAttended;
+  return schoolYear?.trim() || null;
+}
+
 /**
  * Injectable effects for tests (same seam pattern as decideRegistration):
  * cookie-bound auth resolvers plus email/fan-out/audit side effects.
@@ -105,7 +114,7 @@ export async function getRequestEligibility(
     return { eligible: false, reason: "no_lrn" };
   }
 
-  if (!student.lastSchoolYearAttended || student.lastSchoolYearAttended.trim() === "") {
+  if (!schoolYearForRequest(student)) {
     return { eligible: false, reason: "no_school_year" };
   }
 
@@ -138,12 +147,12 @@ export async function createDocumentRequest(input: unknown, effects: CreateDocum
         eligibility.reason === "no_record"
           ? "We couldn't find a student record for your account. Set up your profile and add your LRN before submitting a document request."
           : eligibility.reason === "no_school_year"
-            ? "Your student profile has no last school year attended yet. Add it on your profile page before submitting a document request."
+            ? "Your student profile has no school year on file yet. Add it on your profile page before submitting a document request."
             : "Your student profile has no LRN yet. Add your Learner Reference Number on your profile page before submitting a document request.";
       throw new AppError(message, 403);
     }
 
-    schoolYearNeeded = student?.lastSchoolYearAttended ?? null;
+    schoolYearNeeded = student ? schoolYearForRequest(student) : null;
 
     const [documentType] = await db
       .select()
