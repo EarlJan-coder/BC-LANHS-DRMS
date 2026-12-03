@@ -74,6 +74,14 @@ export async function POST(request: Request) {
     // ms at cost 12) and would otherwise hold one of the 5 pool connections
     // hostage for the whole computation.
     const passwordHash = await bcrypt.hash(values.password, 12);
+    const firstName = values.firstName.toUpperCase();
+    const middleName = values.middleName?.toUpperCase() ?? "";
+    const lastName = values.lastName.toUpperCase();
+    const address = composeAddress({
+      streetLine: values.addressStreetLine,
+      barangay: values.addressBarangay,
+      city: values.addressCity,
+    }).toUpperCase();
 
     const db = getDb();
     const user = await db.transaction(async (tx) => {
@@ -91,8 +99,9 @@ export async function POST(request: Request) {
           email: values.email,
           lrn: values.lrn || null,
           passwordHash,
-          firstName: values.firstName,
-          lastName: values.lastName,
+          firstName,
+          middleName: middleName || null,
+          lastName,
           role: "student",
           registrationStatus: "pending",
         })
@@ -101,22 +110,18 @@ export async function POST(request: Request) {
       await tx.insert(students).values({
         userId: createdUser.id,
         lrn: values.lrn || null,
-        firstName: values.firstName,
-        middleName: values.middleName?.trim() || null,
-        lastName: values.lastName,
-        suffix: values.suffix === "None" ? null : values.suffix,
+        firstName,
+        middleName: middleName || null,
+        lastName,
+        suffix: values.suffix === "None" ? null : values.suffix.toUpperCase(),
         email: values.email,
-        contactNumber: values.phone?.trim() || null,
-        address: composeAddress({
-          streetLine: values.addressStreetLine,
-          barangay: values.addressBarangay,
-          city: values.addressCity,
-        }),
+        contactNumber: values.phone?.toUpperCase() || null,
+        address,
         studentType: values.studentStatus === "alumni" ? "alumni" : "current",
         status: values.studentStatus === "alumni" ? "alumni" : "enrolled",
         enrollmentStatus: values.studentStatus === "alumni" ? "alumni" : "enrolled",
-        currentSchoolYear: values.studentStatus === "student" ? values.currentSchoolYear : null,
-        lastSchoolYearAttended: values.studentStatus === "alumni" ? values.lastSchoolYearAttended : null,
+        currentSchoolYear: values.studentStatus === "student" ? values.currentSchoolYear.toUpperCase() : null,
+        lastSchoolYearAttended: values.studentStatus === "alumni" ? values.lastSchoolYearAttended.toUpperCase() : null,
       });
 
       return createdUser;
@@ -124,7 +129,7 @@ export async function POST(request: Request) {
 
     try {
       await fanOutNewRegistrationNotification(
-        [user.firstName, user.middleName, user.lastName].filter(Boolean).join(" "),
+        [firstName, middleName, lastName].filter(Boolean).join(" "),
         user.email,
       );
     } catch (error) {

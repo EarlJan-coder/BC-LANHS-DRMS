@@ -172,21 +172,21 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
                 <Label htmlFor="firstName">
                   First name <Required />
                 </Label>
-                <Input id="firstName" name="firstName" autoComplete="given-name" required maxLength={100} />
+                <Input id="firstName" name="firstName" autoComplete="given-name" className="uppercase" autoCapitalize="characters" required maxLength={100} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="middleName">Middle name <span className="font-normal text-slate-500">(optional)</span></Label>
-                <Input id="middleName" name="middleName" autoComplete="additional-name" maxLength={100} />
+                <Input id="middleName" name="middleName" autoComplete="additional-name" className="uppercase" autoCapitalize="characters" maxLength={100} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="lastName">
                   Last name <Required />
                 </Label>
-                <Input id="lastName" name="lastName" autoComplete="family-name" required maxLength={100} />
+                <Input id="lastName" name="lastName" autoComplete="family-name" className="uppercase" autoCapitalize="characters" required maxLength={100} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="suffix">Suffix</Label>
-                <Select id="suffix" name="suffix" defaultValue="None">
+                <Select id="suffix" name="suffix" defaultValue="None" className="uppercase">
                   <option value="None">None</option>
                   <option value="Jr.">Jr.</option>
                   <option value="Sr.">Sr.</option>
@@ -204,7 +204,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
             </div>
             <div className="grid gap-2">
               <Label htmlFor="phone">Phone <span className="font-normal text-slate-500">(optional)</span></Label>
-              <Input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={30} />
+              <Input id="phone" name="phone" type="tel" autoComplete="tel" className="uppercase" autoCapitalize="characters" maxLength={30} />
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="grid content-start gap-2">
@@ -234,7 +234,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
                 {addressCity === OTHER_CITY ? (
                   <>
                     <Label htmlFor="addressCityOther">City / municipality <Required /></Label>
-                    <Input id="addressCityOther" name="addressCityOther" required maxLength={100} placeholder="Enter your city or municipality" />
+                    <Input id="addressCityOther" name="addressCityOther" className="uppercase" autoCapitalize="characters" required maxLength={100} placeholder="Enter your city or municipality" />
                   </>
                 ) : null}
               </div>
@@ -243,7 +243,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
                   Barangay <Required />
                 </Label>
                 {addressCity === OTHER_CITY ? (
-                  <Input id="addressBarangay" name="addressBarangayOther" required maxLength={100} placeholder="Enter your barangay" />
+                  <Input id="addressBarangay" name="addressBarangayOther" className="uppercase" autoCapitalize="characters" required maxLength={100} placeholder="Enter your barangay" />
                 ) : (
                   <Select
                     id="addressBarangay"
@@ -273,6 +273,8 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
                 id="addressStreetLine"
                 name="addressStreetLine"
                 autoComplete="address-line1"
+                className="uppercase"
+                autoCapitalize="characters"
                 required
                 maxLength={500}
                 placeholder="123 Mabini St."
@@ -316,6 +318,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
                   <Input
                     id="currentSchoolYear"
                     name="currentSchoolYear"
+                    className="uppercase"
                     value={currentSchoolYear}
                     onChange={(event) => {
                       setCurrentSchoolYear(event.target.value);
@@ -335,7 +338,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
               {studentStatus === "alumni" ? (
                 <div className="grid gap-2 border-t border-slate-200 pt-4">
                   <Label htmlFor="lastSchoolYearAttended">Last school year attended <Required /></Label>
-                  <Input id="lastSchoolYearAttended" name="lastSchoolYearAttended" required maxLength={40} placeholder="2025-2026" />
+                  <Input id="lastSchoolYearAttended" name="lastSchoolYearAttended" className="uppercase" autoCapitalize="characters" required maxLength={40} placeholder="2025-2026" />
                   <p className="text-xs leading-5 text-slate-500">Enter the last school year you attended at this school.</p>
                 </div>
               ) : null}
