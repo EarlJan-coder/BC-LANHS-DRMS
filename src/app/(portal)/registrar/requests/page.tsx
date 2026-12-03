@@ -1,8 +1,10 @@
+import { Eye } from "lucide-react";
 import { DataTable } from "@/components/data-table";
 import { RequestFilterForm } from "@/components/request-filter-form";
 import { SectionHeading } from "@/components/section-heading";
 import { StatusBadge } from "@/components/status-badge";
 import { Card } from "@/components/ui/card";
+import { ButtonLink } from "@/components/ui/button";
 import { PendingLink } from "@/components/ui/pending-link";
 import { listDocumentRequestViews } from "@/lib/services/live-data";
 import { Pagination } from "@/components/ui/pagination";
@@ -59,6 +61,16 @@ export default async function RegistrarRequestsPage({
           { key: "purpose", label: "Purpose", render: (row) => row.purpose },
           { key: "status", label: "Status", render: (row) => <StatusBadge status={row.status} /> },
           { key: "blockchain", label: "Chain", render: (row) => humanizeStatus(row.blockchainStatus) },
+          {
+            key: "actions",
+            label: "Actions",
+            render: (row) => (
+              <ButtonLink href={`/registrar/requests/${row.id}`} tone="secondary" size="sm" aria-label={`View request ${row.trackingNumber}`}>
+                <Eye className="h-4 w-4" aria-hidden="true" />
+                View
+              </ButtonLink>
+            ),
+          },
         ]}
       />
       <Pagination page={paged.page} totalPages={Math.ceil(paged.total / paged.pageSize)} basePath="/registrar/requests" total={paged.total} pageSize={paged.pageSize} query={{ q: filters.q, status, documentType: filters.documentType }} />

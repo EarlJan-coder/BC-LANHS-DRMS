@@ -63,13 +63,16 @@ export default async function MyRequestsPage({
             label: "Actions",
             render: (row) => (
               <div className="flex gap-2">
-                <PendingLink
+                <ButtonLink
                   href={`/student/requests/${row.id}`}
-                  label="View request"
-                  iconOnly
-                  icon={<Eye className="h-4 w-4" />}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-slate-600 hover:text-brand"
-                />
+                  tone="secondary"
+                  size="sm"
+                  aria-label={`View request ${row.trackingNumber}`}
+                  className="h-9 gap-2 border-border bg-transparent px-3 text-slate-600 hover:bg-slate-50 hover:text-brand"
+                >
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                  View
+                </ButtonLink>
                 <SlipDownloadButton
                   status={row.status}
                   href={`/api/document-requests/${row.id}/slip`}
