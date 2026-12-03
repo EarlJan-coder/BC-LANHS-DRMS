@@ -2,7 +2,7 @@
 
 import { Check, ClipboardCheck, PackageCheck, RotateCw, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -31,17 +31,30 @@ const activeColors: Record<StatusColor, string> = {
 export function RequestStatusActions({
   requestId,
   currentStatus,
+  generatesCertificate = true,
   basePath = "/registrar",
   onStatusChange,
 }: {
   requestId: string;
   currentStatus?: RequestStatus;
+  generatesCertificate?: boolean;
   basePath?: "/registrar" | "/admin";
   onStatusChange?: (newStatus: RequestStatus, remarks: string) => void;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState<RequestStatus | null>(null);
   const [pendingAction, setPendingAction] = useState<(typeof REQUEST_ACTIONS)[number] | null>(null);
+  const [certificateProgress, setCertificateProgress] = useState(0);
+
+  useEffect(() => {
+    if (loading !== "approved") return;
+
+    const interval = window.setInterval(() => {
+      setCertificateProgress((progress) => Math.min(95, progress + Math.max(1, Math.ceil((95 - progress) * 0.08))));
+    }, 900);
+
+    return () => window.clearInterval(interval);
+  }, [loading]);
 
   async function submitStatus(status: RequestStatus, rejectionReason?: string) {
     const payload = buildStatusUpdatePayload(status, rejectionReason, basePath === "/admin" ? "Administrator" : "Registrar");
@@ -51,6 +64,7 @@ export function RequestStatusActions({
     }
 
     setLoading(status);
+    if (status === "approved") setCertificateProgress(1);
     try {
       const response = await fetch(`/api/document-requests/${requestId}/status`, {
         method: "PATCH",
@@ -64,8 +78,10 @@ export function RequestStatusActions({
         return;
       }
 
-      setPendingAction(null);
       if (status === "approved" && data.certificateId) {
+        setCertificateProgress(100);
+        await new Promise((resolve) => window.setTimeout(resolve, 450));
+        setPendingAction(null);
         // The approval auto-generated a certificate: land on it. The URL is
         // unique per certificate, so a client navigation cannot serve stale
         // content for it.
@@ -75,6 +91,7 @@ export function RequestStatusActions({
         return;
       }
 
+      setPendingAction(null);
       toast.success("Request status updated.");
       onStatusChange?.(status, payload.registrarRemarks);
       router.refresh();
@@ -128,7 +145,11 @@ export function RequestStatusActions({
         open={pendingAction !== null}
         title={pendingAction ? `${pendingAction.label} this request?` : ""}
         message={pendingAction?.status === "approved"
-          ? "Approve this document request? A certificate will be generated automatically after approval."
+          ? loading === "approved" && generatesCertificate
+            ? "Certificate generation can take a while. Please keep this window open while the certificate is prepared."
+            : loading === "approved"
+              ? "Approving this request. Please wait…"
+            : "Approve this document request? A certificate will be generated automatically after approval where applicable."
           : pendingAction?.confirm ?? ""}
         confirmLabel={pendingAction?.label}
         tone={pendingAction?.status === "rejected" ? "danger" : "success"}
@@ -142,6 +163,25 @@ export function RequestStatusActions({
               }
             : undefined
         }
+        children={loading === "approved" && generatesCertificate ? (
+          <div className="rounded-lg border border-sky-100 bg-sky-50/70 p-4" role="status" aria-live="polite">
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <span className="font-medium text-slate-800">Generating certificate…</span>
+              <span className="tabular-nums font-semibold text-sky-800">{certificateProgress}%</span>
+            </div>
+            <div
+              className="mt-3 h-2 overflow-hidden rounded-full bg-sky-100"
+              role="progressbar"
+              aria-label="Estimated certificate generation progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={certificateProgress}
+            >
+              <div className="h-full rounded-full bg-sky-600 transition-[width] duration-700 ease-out" style={{ width: `${certificateProgress}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-slate-600">Progress is an estimate and will complete when the server finishes.</p>
+          </div>
+        ) : undefined}
         onConfirm={confirmAction}
         onCancel={() => setPendingAction(null)}
       />

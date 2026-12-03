@@ -174,6 +174,9 @@ describe("required field markers", () => {
       const fields = tags.filter((tag) => hasAttr(tag.attrs, "required"));
 
       for (const field of fields) {
+        // Required radio inputs express a fieldset-level choice. The required
+        // marker belongs on the group's legend, not on each option label.
+        if (field.name === "input" && attrValue(field.attrs, "type") === "radio") continue;
         // `required={required}` inside a field component's own definition mirrors
         // the prop; the call sites and the gate itself are covered below.
         if (/\brequired\s*=\s*\{\s*required\s*\}/.test(field.attrs)) continue;

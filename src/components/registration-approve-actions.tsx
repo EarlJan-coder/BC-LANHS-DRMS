@@ -10,6 +10,7 @@ import type { PendingRegistrationView } from "@/lib/types";
 
 export function RegistrationApproveActions({ registration }: { registration: PendingRegistrationView }) {
   const router = useRouter();
+  const [confirmingApproval, setConfirmingApproval] = useState(false);
   const [confirmingDecline, setConfirmingDecline] = useState(false);
   const [busy, setBusy] = useState<"approved" | "declined" | null>(null);
   const [error, setError] = useState("");
@@ -32,6 +33,7 @@ export function RegistrationApproveActions({ registration }: { registration: Pen
         return;
       }
       toast.success(decision === "approved" ? "Registration approved." : "Registration declined.");
+      setConfirmingApproval(false);
       setConfirmingDecline(false);
       router.refresh();
     } catch {
@@ -45,7 +47,7 @@ export function RegistrationApproveActions({ registration }: { registration: Pen
   return (
     <div>
       <div className="flex items-center gap-2">
-        <Button type="button" tone="success" onClick={() => decide("approved")} loading={busy === "approved"} disabled={busy !== null}>
+        <Button type="button" tone="success" onClick={() => setConfirmingApproval(true)} disabled={busy !== null}>
           Approve
         </Button>
         <Button type="button" tone="danger" onClick={() => setConfirmingDecline(true)} disabled={busy !== null}>
@@ -53,6 +55,18 @@ export function RegistrationApproveActions({ registration }: { registration: Pen
         </Button>
       </div>
       {error ? <p className="mt-1 text-xs text-red-900" role="alert">{error}</p> : null}
+      <ConfirmDialog
+        open={confirmingApproval}
+        title="Approve this registration?"
+        message="This will activate the student account and send a sign-in link by email."
+        confirmLabel="Approve registration"
+        tone="success"
+        loading={busy === "approved"}
+        onConfirm={() => decide("approved")}
+        onCancel={() => {
+          if (busy !== "approved") setConfirmingApproval(false);
+        }}
+      />
       <ConfirmDialog
         open={confirmingDecline}
         title="Decline this registration?"

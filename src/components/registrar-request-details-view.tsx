@@ -81,6 +81,7 @@ export function RegistrarRequestDetailsView({
             <RequestStatusActions
               requestId={request.id}
               currentStatus={currentStatus}
+              generatesCertificate={!request.documentType.toLowerCase().includes("form 137")}
               basePath={basePath}
               onStatusChange={handleStatusChange}
             />
