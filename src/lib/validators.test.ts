@@ -1,6 +1,27 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { certificateOverrideSchema, documentRequestSchema, passwordChangeSchema, profileUpdateSchema, refineSchoolYearStatus, registrationDecisionSchema, studentRecordSchema, userCreateSchema } from "@/lib/validators";
+import { currentCalendarYear, isAllowedCurrentSchoolYear, latestAllowedSchoolYear } from "@/lib/school-year";
+
+describe("current school year limit", () => {
+  it("accepts the current and previous consecutive school-year ranges", () => {
+    const year = 2026;
+    assert.equal(isAllowedCurrentSchoolYear("2026-2027", year), true);
+    assert.equal(isAllowedCurrentSchoolYear("2025-2026", year), true);
+  });
+
+  it("rejects a school year starting beyond the current year or a malformed range", () => {
+    assert.equal(isAllowedCurrentSchoolYear("2027-2028", 2026), false);
+    assert.equal(isAllowedCurrentSchoolYear("2026-2028", 2026), false);
+    assert.equal(isAllowedCurrentSchoolYear("2026/2027", 2026), false);
+  });
+
+  it("allows the dynamic maximum and rejects the following school year in registration validation", () => {
+    const year = currentCalendarYear();
+    assert.equal(isAllowedCurrentSchoolYear(latestAllowedSchoolYear(year), year), true);
+    assert.equal(isAllowedCurrentSchoolYear(`${year + 1}-${year + 2}`, year), false);
+  });
+});
 
 describe("refineSchoolYearStatus", () => {
   function issues(values: Parameters<typeof refineSchoolYearStatus>[0]) {

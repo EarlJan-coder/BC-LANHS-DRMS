@@ -3,6 +3,7 @@ import { requestStatusEnum } from "@/db/schema";
 import { GRADE_LEVELS, SHS_STRANDS } from "@/lib/constants";
 import { PASSWORD_REQUIREMENTS } from "@/lib/password-policy";
 import { CITIES } from "@/lib/ph-address";
+import { currentSchoolYearError, isAllowedCurrentSchoolYear } from "@/lib/school-year";
 
 /**
  * Server-side guard for the cascading City → Barangay selects. Custom city
@@ -34,6 +35,8 @@ export function refineSchoolYearStatus(
 ): void {
   if (values.studentStatus === "student" && !values.currentSchoolYear?.trim()) {
     ctx.addIssue({ code: "custom", path: ["currentSchoolYear"], message: "Enter your current school year." });
+  } else if (values.studentStatus === "student" && !isAllowedCurrentSchoolYear(values.currentSchoolYear ?? "")) {
+    ctx.addIssue({ code: "custom", path: ["currentSchoolYear"], message: currentSchoolYearError() });
   }
   if (values.studentStatus === "alumni" && !values.lastSchoolYearAttended?.trim()) {
     ctx.addIssue({ code: "custom", path: ["lastSchoolYearAttended"], message: "Last school year attended is required." });
@@ -190,6 +193,14 @@ export const userCreateSchema = z
   .superRefine((value, ctx) => {
     if (value.role === "student" && value.studentStatus !== "alumni" && !value.lrn) {
       ctx.addIssue({ code: "custom", path: ["lrn"], message: "LRN is required for student accounts." });
+    }
+    if (
+      value.role === "student" &&
+      value.studentStatus !== "alumni" &&
+      value.currentSchoolYear?.trim() &&
+      !isAllowedCurrentSchoolYear(value.currentSchoolYear)
+    ) {
+      ctx.addIssue({ code: "custom", path: ["currentSchoolYear"], message: currentSchoolYearError() });
     }
   });
 

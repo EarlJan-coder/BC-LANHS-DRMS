@@ -11,6 +11,7 @@ export function Modal({
   description,
   children,
   className,
+  disableEscapeClose = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -18,15 +19,22 @@ export function Modal({
   description?: string;
   children: ReactNode;
   className?: string;
+  /** Keep a parent modal open while a nested confirmation dialog is active. */
+  disableEscapeClose?: boolean;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
+  const disableEscapeCloseRef = useRef(disableEscapeClose);
   const titleId = useId();
   const descriptionId = useId();
 
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    disableEscapeCloseRef.current = disableEscapeClose;
+  }, [disableEscapeClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -39,6 +47,7 @@ export function Modal({
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        if (disableEscapeCloseRef.current) return;
         event.preventDefault();
         closeRef.current();
         return;

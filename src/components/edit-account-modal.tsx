@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input, Label, Required, Select } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import type { UserView } from "@/lib/types";
@@ -169,6 +170,7 @@ export function EditAccountModal({ account }: { account: EditableAccount }) {
         title={isStudent ? "Edit student account" : "Edit staff account"}
         description="Update account details and reset the temporary password if needed."
         className="max-w-2xl"
+        disableEscapeClose={deleteConfirm}
       >
         <form onSubmit={save} className="space-y-5">
           <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
@@ -260,19 +262,6 @@ export function EditAccountModal({ account }: { account: EditableAccount }) {
             ) : null}
           </section>
 
-          {deleteConfirm ? (
-            <div role="alert" className="flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm font-semibold text-red-950">Delete this account permanently?</p>
-                <p className="mt-1 text-xs leading-5 text-red-900">This also removes its linked profile and account history.</p>
-              </div>
-              <div className="flex shrink-0 justify-end gap-2">
-                <Button type="button" size="sm" tone="secondary" onClick={() => setDeleteConfirm(false)} disabled={deleting}>Keep account</Button>
-                <Button type="button" size="sm" tone="danger" onClick={deleteAccount} loading={deleting}>Delete account</Button>
-              </div>
-            </div>
-          ) : null}
-
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
             <Button type="button" tone="secondary" onClick={close} disabled={saving || resetting || deleting}>Cancel</Button>
             <Button
@@ -290,6 +279,25 @@ export function EditAccountModal({ account }: { account: EditableAccount }) {
           </div>
         </form>
       </Modal>
+      <ConfirmDialog
+        open={deleteConfirm}
+        title={`Delete ${account.firstName} ${account.lastName}'s account?`}
+        message="This action permanently removes the account and its records. It cannot be undone."
+        confirmLabel="Delete account"
+        cancelLabel="Keep account"
+        tone="danger"
+        loading={deleting}
+        onConfirm={deleteAccount}
+        onCancel={() => { if (!deleting) setDeleteConfirm(false); }}
+      >
+        <div className="rounded-lg border border-red-200 bg-red-50/70 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-red-900">The following will be deleted</p>
+          <ul className="mt-2 space-y-1.5 text-sm leading-5 text-red-900">
+            <li>Login access and profile</li>
+            <li>Document requests, certificates, and request history</li>
+          </ul>
+        </div>
+      </ConfirmDialog>
     </>
   );
 }

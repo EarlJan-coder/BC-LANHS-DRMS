@@ -12,6 +12,7 @@ import { LegalDocumentModal } from "@/components/legal-document-modal";
 import { PRIVACY_NOTICE, TERMS_DOCUMENT, type LegalDocumentKey } from "@/lib/legal-documents";
 import { meetsPasswordPolicy } from "@/lib/password-policy";
 import { CITY_NAMES, barangaysFor } from "@/lib/ph-address";
+import { currentSchoolYearError, isAllowedCurrentSchoolYear, latestAllowedSchoolYear } from "@/lib/school-year";
 
 const OTHER_CITY = "__other__";
 
@@ -31,6 +32,8 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
   const [addressBarangay, setAddressBarangay] = useState("");
   const [studentStatus, setStudentStatus] = useState("");
   const [passwordValue, setPasswordValue] = useState("");
+  const [currentSchoolYear, setCurrentSchoolYear] = useState("");
+  const [schoolYearError, setSchoolYearError] = useState("");
 
   // onSubmit (not <form action>): form actions auto-reset uncontrolled fields
   // when they complete, wiping the form on failed attempts (same fix as
@@ -43,6 +46,10 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
     // enforce it here too.
     if (isSignup && !(termsAccepted && privacyAccepted)) return;
     if (isSignup && !meetsPasswordPolicy(passwordValue)) return;
+    if (isSignup && studentStatus === "student" && !isAllowedCurrentSchoolYear(currentSchoolYear)) {
+      setSchoolYearError(currentSchoolYearError());
+      return;
+    }
     setLoading(true);
     setError("");
     setSuccess("");
@@ -306,8 +313,23 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
               {studentStatus === "student" ? (
                 <div className="grid gap-2 border-t border-slate-200 pt-4">
                   <Label htmlFor="currentSchoolYear">Current school year <Required /></Label>
-                  <Input id="currentSchoolYear" name="currentSchoolYear" required maxLength={40} placeholder="2025-2026" />
-                  <p className="text-xs leading-5 text-slate-500">Enter the school year you are currently attending.</p>
+                  <Input
+                    id="currentSchoolYear"
+                    name="currentSchoolYear"
+                    value={currentSchoolYear}
+                    onChange={(event) => {
+                      setCurrentSchoolYear(event.target.value);
+                      if (isAllowedCurrentSchoolYear(event.target.value)) setSchoolYearError("");
+                    }}
+                    required
+                    maxLength={9}
+                    pattern="[0-9]{4}-[0-9]{4}"
+                    title="Use the YYYY-YYYY format."
+                    placeholder={latestAllowedSchoolYear()}
+                    aria-invalid={Boolean(schoolYearError)}
+                  />
+                  <p className="text-xs leading-5 text-slate-500">Use YYYY-YYYY format, up to {latestAllowedSchoolYear()}.</p>
+                  {schoolYearError ? <p className="text-xs text-red-900" role="alert">{schoolYearError}</p> : null}
                 </div>
               ) : null}
               {studentStatus === "alumni" ? (

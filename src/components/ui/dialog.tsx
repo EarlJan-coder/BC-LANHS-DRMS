@@ -148,85 +148,88 @@ function ConfirmDialogPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="relative w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/20"
+        className="relative flex w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] max-w-md flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/20"
       >
-        <div className={tone === "danger" ? "flex items-start gap-3 border-b border-red-200 bg-red-50/80 px-5 py-5 sm:px-6" : "flex items-start gap-3 border-b border-border bg-slate-50/80 px-5 py-5 sm:px-6"}>
+        <div className={tone === "danger" ? "flex shrink-0 items-start gap-3 border-b border-red-200 bg-red-50/80 px-5 py-5 sm:px-6" : "flex shrink-0 items-start gap-3 border-b border-border bg-slate-50/80 px-5 py-5 sm:px-6"}>
           <span className={tone === "danger" ? "grid h-10 w-10 shrink-0 place-items-center rounded-full bg-red-100 text-red-900" : "grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-200 text-slate-700"}>
             <AlertTriangle className="h-5 w-5" aria-hidden />
           </span>
-          <div className="min-w-0 pt-0.5">
+          <div className="min-w-0 flex-1 pt-0.5">
             <h2 id="confirm-dialog-title" className="text-lg font-semibold tracking-tight text-slate-950">{title}</h2>
-            <p className="mt-1.5 text-sm leading-6 text-slate-600">{message}</p>
+            <p className="mt-1.5 break-words text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">{message}</p>
           </div>
         </div>
 
-        {children ? <div className="px-5 pt-4 sm:px-6">{children}</div> : null}
-
-        {reason ? (
-          <div className="px-5 pt-4 sm:px-6">
-            <label
-              htmlFor={reasonOptions ? "confirm-dialog-reason-choice" : "confirm-dialog-reason"}
-              className="block text-sm font-medium text-slate-700"
-            >
-              {reason.label}
-            </label>
-            {reasonOptions ? (
-              <select
-                id="confirm-dialog-reason-choice"
-                value={selectedChoice}
-                onChange={(event) => {
-                  setSelectedChoice(event.target.value);
-                  if (event.target.value !== OTHER_REASON) {
-                    setReasonValue("");
-                  }
-                }}
-                disabled={loading}
-                className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-              >
-                <option value="" disabled>
-                  Select a reason…
-                </option>
-                {reasonOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-                <option value={OTHER_REASON}>{OTHER_REASON}</option>
-              </select>
-            ) : (
-              <textarea
-                id="confirm-dialog-reason"
-                value={reasonValue}
-                onChange={(event) => setReasonValue(event.target.value)}
-                placeholder={reason.placeholder}
-                rows={3}
-                disabled={loading}
-                className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-              />
-            )}
-            {reasonOptions && choosingOther ? (
-              <>
+        {children || reason ? (
+          <div className="min-h-0 overflow-y-auto px-5 pt-4 sm:px-6">
+            {children}
+            {reason ? (
+              <div className={children ? "mt-4" : ""}>
                 <label
-                  htmlFor="confirm-dialog-reason"
-                  className="mt-3 block text-sm font-medium text-slate-700"
+                  htmlFor={reasonOptions ? "confirm-dialog-reason-choice" : "confirm-dialog-reason"}
+                  className="block text-sm font-medium text-slate-700"
                 >
-                  Specific reason (required)
+                  {reason.label}
                 </label>
-                <textarea
-                  id="confirm-dialog-reason"
-                  value={reasonValue}
-                  onChange={(event) => setReasonValue(event.target.value)}
-                  placeholder={reason.placeholder}
-                  rows={3}
-                  disabled={loading}
-                  className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                />
-              </>
+                {reasonOptions ? (
+                  <select
+                    id="confirm-dialog-reason-choice"
+                    value={selectedChoice}
+                    onChange={(event) => {
+                      setSelectedChoice(event.target.value);
+                      if (event.target.value !== OTHER_REASON) {
+                        setReasonValue("");
+                      }
+                    }}
+                    disabled={loading}
+                    className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                  >
+                    <option value="" disabled>
+                      Select a reason…
+                    </option>
+                    {reasonOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                    <option value={OTHER_REASON}>{OTHER_REASON}</option>
+                  </select>
+                ) : (
+                  <textarea
+                    id="confirm-dialog-reason"
+                    value={reasonValue}
+                    onChange={(event) => setReasonValue(event.target.value)}
+                    placeholder={reason.placeholder}
+                    rows={3}
+                    disabled={loading}
+                    className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                  />
+                )}
+                {reasonOptions && choosingOther ? (
+                  <>
+                    <label
+                      htmlFor="confirm-dialog-reason"
+                      className="mt-3 block text-sm font-medium text-slate-700"
+                    >
+                      Specific reason (required)
+                    </label>
+                    <textarea
+                      id="confirm-dialog-reason"
+                      value={reasonValue}
+                      onChange={(event) => setReasonValue(event.target.value)}
+                      placeholder={reason.placeholder}
+                      rows={3}
+                      disabled={loading}
+                      className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                    />
+                  </>
+                ) : null}
+              </div>
             ) : null}
           </div>
         ) : null}
 
-        <div className="flex flex-col gap-2 border-t border-border bg-slate-50/70 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        <div className="flex shrink-0 flex-col gap-2 border-t border-border bg-slate-50/70 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
           <Button type="button" tone="secondary" className="w-full sm:w-auto sm:min-w-28" onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </Button>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Input, Label, Required, Select } from "@/components/ui/input";
 import { roleLabel } from "@/lib/utils";
+import { currentSchoolYearError, isAllowedCurrentSchoolYear, latestAllowedSchoolYear } from "@/lib/school-year";
 
 type FormState = {
   email: string;
@@ -44,13 +45,21 @@ export function AddAccountForm() {
   const [form, setForm] = useState<FormState>(initialFormState);
   const [created, setCreated] = useState<{ user: CreatedUser; password: string; fullName: string; emailSent: boolean } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [schoolYearError, setSchoolYearError] = useState("");
 
   function updateField<K extends keyof FormState>(field: K, value: FormState[K]) {
     setForm((previous) => ({ ...previous, [field]: value }));
+    if (field === "currentSchoolYear" || field === "studentStatus" || field === "role") {
+      setSchoolYearError("");
+    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (form.role === "student" && form.studentStatus === "student" && !isAllowedCurrentSchoolYear(form.currentSchoolYear)) {
+      setSchoolYearError(currentSchoolYearError());
+      return;
+    }
     setLoading(true);
 
     try {
@@ -263,10 +272,15 @@ export function AddAccountForm() {
                             name="currentSchoolYear"
                             value={form.currentSchoolYear}
                             onChange={(event) => updateField("currentSchoolYear", event.target.value)}
-                            placeholder="2026-2027"
-                            maxLength={40}
+                            placeholder={latestAllowedSchoolYear()}
+                            maxLength={9}
+                            pattern="[0-9]{4}-[0-9]{4}"
+                            title="Use the YYYY-YYYY format."
+                            aria-invalid={Boolean(schoolYearError)}
                             required
                           />
+                          {schoolYearError ? <p className="text-xs text-red-900" role="alert">{schoolYearError}</p> : null}
+                          <p className="text-xs leading-5 text-slate-500">Use YYYY-YYYY format, up to {latestAllowedSchoolYear()}.</p>
                         </>
                       )}
                     </div>
