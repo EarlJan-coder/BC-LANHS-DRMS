@@ -1,4 +1,4 @@
-import { FileBadge } from "lucide-react";
+import { Eye, FileBadge } from "lucide-react";
 import { DashboardCard } from "@/components/dashboard-card";
 import { DataTable } from "@/components/data-table";
 import { SectionHeading } from "@/components/section-heading";
@@ -34,6 +34,16 @@ export default async function RegistrarDashboardPage() {
             { key: "student", label: "Student", render: (row) => row.studentName },
             { key: "type", label: "Document", render: (row) => row.documentType },
             { key: "status", label: "Status", render: (row) => <StatusBadge status={row.status} /> },
+            {
+              key: "view",
+              label: "View",
+              render: (row) => (
+                <ButtonLink href={`/registrar/requests/${row.id}`} tone="secondary" size="sm" aria-label={`View request ${row.trackingNumber}`}>
+                  <Eye className="h-4 w-4" aria-hidden />
+                  View
+                </ButtonLink>
+              ),
+            },
           ]}
         />
       </div>

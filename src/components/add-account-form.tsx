@@ -179,6 +179,7 @@ export function AddAccountForm() {
                     value={form.firstName}
                     onChange={(event) => updateField("firstName", event.target.value)}
                     required
+                    maxLength={100}
                     autoComplete="off"
                   />
                 </div>
@@ -190,6 +191,7 @@ export function AddAccountForm() {
                     value={form.lastName}
                     onChange={(event) => updateField("lastName", event.target.value)}
                     required
+                    maxLength={100}
                     autoComplete="off"
                   />
                 </div>
@@ -203,6 +205,7 @@ export function AddAccountForm() {
                   value={form.email}
                   onChange={(event) => updateField("email", event.target.value)}
                   required
+                  maxLength={191}
                   autoComplete="off"
                 />
               </div>

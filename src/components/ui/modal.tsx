@@ -101,7 +101,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className={cn("relative my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/20", className)}
+        className={cn("relative my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden whitespace-normal rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/20", className)}
       >
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border bg-slate-50/80 px-5 py-4 sm:px-6">
           <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">

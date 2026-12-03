@@ -483,6 +483,7 @@ export async function updateDocumentRequestStatus(requestId: string, input: unkn
         to?: string | null;
         studentName: string;
         documentType: string;
+        processingDays?: number;
       }
     | undefined;
 
@@ -517,6 +518,7 @@ export async function updateDocumentRequestStatus(requestId: string, input: unkn
           ? `${requester.firstName} ${requester.lastName}`
           : "Student",
       documentType: documentType?.name ?? "School document",
+      processingDays: documentType?.processingDays,
     };
 
     await db
@@ -599,7 +601,13 @@ export async function updateDocumentRequestStatus(requestId: string, input: unkn
       status: values.status,
       subject: `LANHS DRMS request update: ${referenceId}`,
       instruction:
-        values.status === "ready_for_pickup"
+        values.status === "approved"
+          ? emailTarget.processingDays === undefined
+            ? "Your request has been approved. Please allow the configured processing time for your requested document to be prepared. We will email you when it is ready for pickup."
+            : emailTarget.processingDays === 0
+              ? "Your request has been approved. This document type has no processing delay. We will email you when it is ready for pickup."
+              : `Your request has been approved. Please allow up to ${emailTarget.processingDays} processing ${emailTarget.processingDays === 1 ? "day" : "days"} for your requested document to be prepared. We will email you when it is ready for pickup.`
+          : values.status === "ready_for_pickup"
           ? "Your document is ready for pickup at the registrar office. Please bring a valid ID. If you do not have a valid ID, download your request slip from the portal and bring it for confirmation."
           : values.status === "claimed"
             ? "Your document has been marked as claimed. Thank you for using LANHS DRMS."

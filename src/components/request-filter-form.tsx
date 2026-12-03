@@ -31,7 +31,7 @@ export function RequestFilterForm({
         <Fragment key={`${initialQuery}|${initialStatus}|${initialDocumentType}`}>
           <div className="grid gap-2">
             <Label htmlFor="q">Search</Label>
-            <Input id="q" name="q" defaultValue={initialQuery} placeholder={queryPlaceholder} />
+            <Input id="q" name="q" defaultValue={initialQuery} maxLength={200} placeholder={queryPlaceholder} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="status">Status</Label>
@@ -51,6 +51,7 @@ export function RequestFilterForm({
                 id="documentType"
                 name="documentType"
                 defaultValue={initialDocumentType}
+                maxLength={120}
                 placeholder="Certificate"
               />
             </div>

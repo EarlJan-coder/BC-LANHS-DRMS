@@ -85,6 +85,7 @@ export function FormattedDateInput({
         type="text"
         inputMode="text"
         autoComplete="off"
+        maxLength={20}
         placeholder="November 01 2026"
         value={draft}
         disabled={disabled}

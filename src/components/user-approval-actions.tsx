@@ -98,10 +98,10 @@ export function UserApprovalActions({
           }
         }}
       >
-        <div>
-          <Label htmlFor={`account-alumni-lrn-${userId}`}>Learner Reference Number (LRN)</Label>
-          <Input id={`account-alumni-lrn-${userId}`} className="mt-1" value={alumniLrn} onChange={(event) => setAlumniLrn(event.target.value.replace(/\D/g, "").slice(0, 12))} inputMode="numeric" autoComplete="off" maxLength={12} placeholder="Enter 12 digits" disabled={busy === "approved"} />
-          <p className="mt-1.5 text-xs text-slate-500">Use the LRN from the alumnus’s school record.</p>
+        <div className="min-w-0 w-full max-w-full">
+          <Label htmlFor={`account-alumni-lrn-${userId}`} className="block">Learner Reference Number (LRN)</Label>
+          <Input id={`account-alumni-lrn-${userId}`} className="mt-1 block w-full min-w-0 max-w-full" value={alumniLrn} onChange={(event) => setAlumniLrn(event.target.value.replace(/\D/g, "").slice(0, 12))} inputMode="numeric" autoComplete="off" maxLength={12} placeholder="Enter 12 digits" disabled={busy === "approved"} />
+          <p className="mt-1.5 max-w-full whitespace-normal text-xs text-slate-500">Use the LRN from the alumnus’s school record.</p>
         </div>
       </ConfirmDialog>
       <ConfirmDialog

@@ -42,8 +42,9 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
             label: "Actions",
             render: (row) => (
               <div className="flex gap-2">
-                <ButtonLink href={`/registrar/certificates/${row.id}`} tone="secondary" size="icon" aria-label="View certificate">
-                  <Eye className="h-4 w-4" />
+                <ButtonLink href={`/registrar/certificates/${row.id}`} tone="secondary" size="sm" aria-label={`View certificate ${row.certificateNumber}`}>
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                  View
                 </ButtonLink>
                 <DownloadButton href={`/api/certificates/${row.id}/pdf`} tone="info" size="icon" aria-label="Download PDF">
                   <Download className="h-4 w-4" />

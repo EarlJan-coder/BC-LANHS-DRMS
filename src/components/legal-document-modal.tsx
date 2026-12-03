@@ -126,7 +126,7 @@ export function LegalDocumentModal({ document, onClose }: { document: LegalDocum
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={introId}
-        className="flex max-h-[min(88dvh,46rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="flex max-h-[min(88dvh,46rem)] w-full max-w-2xl flex-col overflow-hidden whitespace-normal rounded-2xl border border-slate-200 bg-white shadow-2xl"
       >
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-7">
           <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">

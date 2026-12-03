@@ -120,14 +120,14 @@ export const profileUpdateSchema = z.object({
 }).superRefine(refineAddressParts);
 
 export const studentRecordSchema = z.object({
-  lrn: z.string().trim().min(1, "LRN is required."),
-  firstName: z.string().trim().min(1, "First name is required."),
-  middleName: z.string().trim().optional(),
-  lastName: z.string().trim().min(1, "Last name is required."),
-  suffix: z.string().trim().optional(),
+  lrn: z.string().trim().min(1, "LRN is required.").max(30),
+  firstName: z.string().trim().min(1, "First name is required.").max(100),
+  middleName: z.string().trim().max(100).optional(),
+  lastName: z.string().trim().min(1, "Last name is required.").max(100),
+  suffix: z.string().trim().max(20).optional(),
   email: z.union([z.string().trim().email("Enter a valid email address.").max(191), z.literal("")]).optional(),
-  contactNumber: z.string().trim().optional(),
-  address: z.string().trim().optional(),
+  contactNumber: z.string().trim().max(30).optional(),
+  address: z.string().trim().max(500).optional(),
   lastSchoolYearAttended: z.string().trim().max(40).optional(),
   enrollmentStatus: z.enum(["enrolled", "alumni", "transferred", "inactive"]).default("enrolled"),
   registrationStatus: z.enum(["pending", "approved", "declined"]).optional(),

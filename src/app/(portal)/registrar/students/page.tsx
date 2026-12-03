@@ -46,8 +46,13 @@ export default async function StudentRecordsPage({ searchParams }: { searchParam
           { key: "status", label: "Status", render: (row) => humanizeStatus(row.status) },
           {
             key: "view",
-            label: "Action",
-            render: (row) => <StudentRecordModal student={row} />,
+            label: "Actions",
+            render: (row) => (
+              <div className="flex items-center gap-2">
+                <ButtonLink href={`/registrar/students/${row.id}`} tone="secondary" size="sm">View</ButtonLink>
+                <StudentRecordModal student={row} />
+              </div>
+            ),
           },
         ]}
       />

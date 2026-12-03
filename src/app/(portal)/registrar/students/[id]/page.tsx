@@ -51,6 +51,7 @@ export default async function RegistrarStudentDetailsPage({
             { key: "document", label: "Document", render: (row) => row.documentType },
             { key: "status", label: "Status", render: (row) => <StatusBadge status={row.status} /> },
             { key: "updated", label: "Updated", render: (row) => row.updatedAt },
+            { key: "view", label: "View", render: (row) => <ButtonLink href={`/registrar/requests/${row.id}`} tone="secondary" size="sm">View</ButtonLink> },
           ]}
         />
 
@@ -60,6 +61,7 @@ export default async function RegistrarStudentDetailsPage({
             { key: "number", label: "Certificate no.", render: (row) => row.certificateNumber },
             { key: "type", label: "Type", render: (row) => row.certificateType },
             { key: "generated", label: "Generated", render: (row) => row.generatedAt },
+            { key: "view", label: "View", render: (row) => <ButtonLink href={`/registrar/certificates/${row.id}`} tone="secondary" size="sm">View</ButtonLink> },
             {
               key: "download",
               label: "PDF",

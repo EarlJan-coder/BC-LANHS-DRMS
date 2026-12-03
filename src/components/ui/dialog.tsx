@@ -151,20 +151,20 @@ function ConfirmDialogPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="relative flex w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] max-w-md flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/20"
+        className="relative flex w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] max-w-md flex-col overflow-hidden whitespace-normal rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/20"
       >
         <div className={tone === "danger" ? "flex shrink-0 items-start gap-3 border-b border-red-200 bg-red-50/80 px-5 py-5 sm:px-6" : "flex shrink-0 items-start gap-3 border-b border-border bg-slate-50/80 px-5 py-5 sm:px-6"}>
           <span className={tone === "danger" ? "grid h-10 w-10 shrink-0 place-items-center rounded-full bg-red-100 text-red-900" : "grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-200 text-slate-700"}>
             <AlertTriangle className="h-5 w-5" aria-hidden />
           </span>
-          <div className="min-w-0 flex-1 pt-0.5">
-            <h2 id="confirm-dialog-title" className="break-words text-lg font-semibold tracking-tight text-slate-950 [overflow-wrap:anywhere]">{title}</h2>
-            <p className="mt-1.5 break-words text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">{message}</p>
+          <div className="min-w-0 flex-1 pt-0.5 whitespace-normal">
+            <h2 id="confirm-dialog-title" className="max-w-full whitespace-normal break-words text-lg font-semibold tracking-tight text-slate-950 [overflow-wrap:anywhere]">{title}</h2>
+            <p className="mt-1.5 block w-full max-w-full whitespace-normal break-words text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">{message}</p>
           </div>
         </div>
 
         {children || reason ? (
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 [overflow-wrap:anywhere] sm:px-6">
+          <div className="min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-4 whitespace-normal [overflow-wrap:anywhere] sm:px-6">
             {children}
             {reason ? (
               <div className={children ? "mt-4" : ""}>
@@ -202,6 +202,7 @@ function ConfirmDialogPanel({
                     id="confirm-dialog-reason"
                     value={reasonValue}
                     onChange={(event) => setReasonValue(event.target.value)}
+                    maxLength={2000}
                     placeholder={reason.placeholder}
                     rows={3}
                     disabled={loading}
@@ -220,6 +221,7 @@ function ConfirmDialogPanel({
                       id="confirm-dialog-reason"
                       value={reasonValue}
                       onChange={(event) => setReasonValue(event.target.value)}
+                      maxLength={2000}
                       placeholder={reason.placeholder}
                       rows={3}
                       disabled={loading}

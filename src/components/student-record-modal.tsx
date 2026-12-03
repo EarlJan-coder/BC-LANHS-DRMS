@@ -141,7 +141,7 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby={`student-record-title-${student.id}`}
-            className="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border bg-white shadow-xl"
+            className="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden whitespace-normal rounded-lg border border-border bg-white shadow-xl"
           >
             <header className="shrink-0 border-b border-border px-5 py-4">
               <h2 id={`student-record-title-${student.id}`} className="break-words text-lg font-semibold text-slate-950">Student record</h2>
@@ -203,7 +203,7 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
                 ) : null}
                 <div className="grid gap-2 sm:col-span-2">
                   <Label htmlFor={`student-address-${student.id}`}>Address</Label>
-                  <Textarea id={`student-address-${student.id}`} value={draft.address} onChange={(event) => setDraft({ ...draft, address: event.target.value })} rows={3} />
+                  <Textarea id={`student-address-${student.id}`} value={draft.address} onChange={(event) => setDraft({ ...draft, address: event.target.value })} maxLength={500} rows={3} />
                 </div>
               </fieldset>
 

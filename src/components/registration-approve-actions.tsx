@@ -75,11 +75,11 @@ export function RegistrationApproveActions({ registration }: { registration: Pen
         onConfirm={() => decide("approved")}
         {...(needsAlumniLrn ? {
           children: (
-            <div>
-              <Label htmlFor={`alumni-lrn-${registration.id}`}>Learner Reference Number (LRN)</Label>
+            <div className="min-w-0 w-full max-w-full">
+              <Label htmlFor={`alumni-lrn-${registration.id}`} className="block">Learner Reference Number (LRN)</Label>
               <Input
                 id={`alumni-lrn-${registration.id}`}
-                className="mt-1"
+                className="mt-1 block w-full min-w-0 max-w-full"
                 value={alumniLrn}
                 onChange={(event) => setAlumniLrn(event.target.value.replace(/\D/g, "").slice(0, 12))}
                 inputMode="numeric"
@@ -89,7 +89,7 @@ export function RegistrationApproveActions({ registration }: { registration: Pen
                 aria-describedby={`alumni-lrn-help-${registration.id}`}
                 disabled={busy === "approved"}
               />
-              <p id={`alumni-lrn-help-${registration.id}`} className="mt-1.5 text-xs text-slate-500">Use the LRN from the alumnus’s school record.</p>
+              <p id={`alumni-lrn-help-${registration.id}`} className="mt-1.5 max-w-full whitespace-normal text-xs text-slate-500">Use the LRN from the alumnus’s school record.</p>
             </div>
           ),
         } : {})}

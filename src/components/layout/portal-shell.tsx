@@ -96,6 +96,7 @@ function HeaderSearchForm({ role, defaultValue = "" }: { role: DashboardRole; de
           <input
             key={defaultValue}
             type="search"
+            maxLength={200}
             name="q"
             defaultValue={defaultValue}
             autoFocus
@@ -368,7 +369,7 @@ export function PortalShell({
             role="dialog"
             aria-modal="true"
             aria-labelledby="change-password-title"
-            className="my-auto w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
+            className="my-auto w-full max-w-md overflow-hidden whitespace-normal rounded-2xl border border-slate-200 bg-white shadow-xl"
           >
             <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
               <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">

@@ -146,7 +146,7 @@ export function RequestForm({ documentTypes }: { documentTypes: Array<{ id: stri
                   name="purposeDetails"
                   required
                   minLength={10}
-                  maxLength={500}
+                  maxLength={2000}
                   placeholder="Describe your reason for requesting this document…"
                 />
               ) : null}
@@ -193,7 +193,7 @@ export function RequestForm({ documentTypes }: { documentTypes: Array<{ id: stri
             </div>
             <div className="grid gap-2">
               <Label htmlFor="remarks">Additional remarks</Label>
-              <Textarea id="remarks" name="remarks" maxLength={300} placeholder="Optional details for the registrar" />
+              <Textarea id="remarks" name="remarks" maxLength={2000} placeholder="Optional details for the registrar" />
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button type="submit" tone="success" loading={loading}>

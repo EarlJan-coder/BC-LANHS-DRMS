@@ -274,6 +274,7 @@ export function ProfileUpdateForm({
                       id="profile-contactNumber"
                       name="contactNumber"
                       defaultValue={editableValue(contactNumber)}
+                      maxLength={30}
                       disabled={!hasStudentRecord}
                     />
                   </div>
@@ -284,7 +285,7 @@ export function ProfileUpdateForm({
                   ) : null}
                   <div className="grid gap-2">
                     <Label htmlFor="profile-email">Email <Required /></Label>
-                    <Input id="profile-email" name="email" type="email" defaultValue={editableValue(email)} required />
+                    <Input id="profile-email" name="email" type="email" defaultValue={editableValue(email)} maxLength={191} required />
                     <p className="text-xs text-slate-500">You will use this email to sign in.</p>
                   </div>
                 </div>

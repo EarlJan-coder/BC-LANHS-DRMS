@@ -70,7 +70,7 @@ export function NotificationDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="notification-detail-title" className="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-white shadow-xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="notification-detail-title" className="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden whitespace-normal rounded-lg border border-border bg-white shadow-xl">
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-4">
           <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
             <h2 id="notification-detail-title" className="break-words text-lg font-semibold text-slate-950">{String(header.title ?? "Notification details")}</h2>
@@ -151,10 +151,10 @@ export function NotificationDetailModal({
           }
         }}
       >
-        <div>
-          <Label htmlFor="notification-alumni-lrn">Learner Reference Number (LRN)</Label>
-          <Input id="notification-alumni-lrn" className="mt-1" value={alumniLrn} onChange={(event) => setAlumniLrn(event.target.value.replace(/\D/g, "").slice(0, 12))} inputMode="numeric" autoComplete="off" maxLength={12} placeholder="Enter 12 digits" disabled={busy} />
-          <p className="mt-1.5 text-xs text-slate-500">Use the LRN from the alumnus’s school record.</p>
+        <div className="min-w-0 w-full max-w-full">
+          <Label htmlFor="notification-alumni-lrn" className="block">Learner Reference Number (LRN)</Label>
+          <Input id="notification-alumni-lrn" className="mt-1 block w-full min-w-0 max-w-full" value={alumniLrn} onChange={(event) => setAlumniLrn(event.target.value.replace(/\D/g, "").slice(0, 12))} inputMode="numeric" autoComplete="off" maxLength={12} placeholder="Enter 12 digits" disabled={busy} />
+          <p className="mt-1.5 max-w-full whitespace-normal text-xs text-slate-500">Use the LRN from the alumnus’s school record.</p>
         </div>
       </ConfirmDialog>
       <ConfirmDialog

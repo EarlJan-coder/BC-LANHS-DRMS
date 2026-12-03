@@ -1,4 +1,4 @@
-import { Bell, Download, FileDown, FileText } from "lucide-react";
+import { Bell, Download, Eye, FileDown, FileText } from "lucide-react";
 import { DashboardCard } from "@/components/dashboard-card";
 import { DataTable } from "@/components/data-table";
 import { SectionHeading } from "@/components/section-heading";
@@ -38,6 +38,16 @@ export default async function StudentDashboardPage() {
             { key: "type", label: "Document", render: (row) => row.documentType },
             { key: "status", label: "Status", render: (row) => <StatusBadge status={row.status} /> },
             { key: "updated", label: "Updated", render: (row) => row.updatedAt },
+            {
+              key: "view",
+              label: "View",
+              render: (row) => (
+                <ButtonLink href={`/student/requests/${row.id}`} tone="secondary" size="sm" aria-label={`View request ${row.trackingNumber}`}>
+                  <Eye className="h-4 w-4" aria-hidden />
+                  View
+                </ButtonLink>
+              ),
+            },
             {
               key: "slip",
               label: "Slip",

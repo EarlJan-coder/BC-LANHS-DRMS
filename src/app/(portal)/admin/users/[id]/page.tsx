@@ -43,6 +43,7 @@ export default async function AdminUserStudentRecordPage({ params }: { params: P
             { key: "document", label: "Document", render: (row) => row.documentType },
             { key: "status", label: "Status", render: (row) => <StatusBadge status={row.status} /> },
             { key: "updated", label: "Updated", render: (row) => row.updatedAt },
+            { key: "view", label: "View", render: (row) => <ButtonLink href={`/admin/requests/${row.id}`} tone="secondary" size="sm">View</ButtonLink> },
           ]}
         />
 
@@ -52,6 +53,7 @@ export default async function AdminUserStudentRecordPage({ params }: { params: P
             { key: "number", label: "Certificate no.", render: (row) => row.certificateNumber },
             { key: "type", label: "Type", render: (row) => row.certificateType },
             { key: "generated", label: "Generated", render: (row) => row.generatedAt },
+            { key: "view", label: "View", render: (row) => <ButtonLink href={`/admin/certificates/${row.id}`} tone="secondary" size="sm">View</ButtonLink> },
             { key: "download", label: "PDF", render: (row) => (
               <DownloadButton href={`/api/certificates/${row.id}/pdf`} tone="info" size="icon" aria-label="Download PDF">
                 <Download className="h-4 w-4" />

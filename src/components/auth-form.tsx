@@ -366,7 +366,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
             <Label htmlFor="identifier">
               Email or LRN <Required />
             </Label>
-            <Input id="identifier" name="identifier" autoComplete="username" required />
+            <Input id="identifier" name="identifier" autoComplete="username" maxLength={191} required />
             <p className="text-xs text-slate-500">Use your email if multiple accounts share an LRN.</p>
           </div>
         )}

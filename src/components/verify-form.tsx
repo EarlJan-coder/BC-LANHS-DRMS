@@ -26,11 +26,11 @@ export function VerifyForm({ certificateNumber = "", trackingNumber = "" }: { ce
       <form onSubmit={submit} className="grid gap-4">
         <div className="grid gap-2">
           <Label htmlFor="verify-certificate-number">Certificate no.</Label>
-          <Input id="verify-certificate-number" name="certificateNumber" autoComplete="off" placeholder="e.g. CERT-2026-001" defaultValue={certificateNumber} />
+          <Input id="verify-certificate-number" name="certificateNumber" autoComplete="off" maxLength={100} placeholder="e.g. CERT-2026-001" defaultValue={certificateNumber} />
         </div>
         <div className="grid gap-2">
           <Label htmlFor="verify-tracking-number">Tracking no.</Label>
-          <Input id="verify-tracking-number" name="trackingNumber" autoComplete="off" placeholder="e.g. LANHS-20261126-AB123" defaultValue={trackingNumber} />
+          <Input id="verify-tracking-number" name="trackingNumber" autoComplete="off" maxLength={100} placeholder="e.g. LANHS-20261126-AB123" defaultValue={trackingNumber} />
         </div>
         <Button type="submit" className="w-full sm:w-auto">
           <SearchCheck className="h-4 w-4" aria-hidden />
