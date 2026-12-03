@@ -101,12 +101,12 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className={cn("relative my-auto w-full max-w-xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/20", className)}
+        className={cn("relative my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/20", className)}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-border bg-slate-50/80 px-5 py-4 sm:px-6">
-          <div>
-            <h2 id={titleId} className="text-lg font-semibold tracking-tight text-slate-950">{title}</h2>
-            {description ? <p id={descriptionId} className="mt-1.5 text-sm leading-6 text-slate-600">{description}</p> : null}
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border bg-slate-50/80 px-5 py-4 sm:px-6">
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+            <h2 id={titleId} className="break-words text-lg font-semibold tracking-tight text-slate-950">{title}</h2>
+            {description ? <p id={descriptionId} className="mt-1.5 break-words text-sm leading-6 text-slate-600">{description}</p> : null}
           </div>
           <button
             type="button"
@@ -117,7 +117,7 @@ export function Modal({
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </header>
-        <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto p-5 sm:p-6">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 [overflow-wrap:anywhere] sm:p-6">{children}</div>
       </section>
     </div>
   );

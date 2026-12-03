@@ -358,7 +358,7 @@ export function PortalShell({
       {/* ── Change password modal (portals) ── */}
       {changePasswordOpen ? (
         <div
-          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setChangePasswordOpen(false);
           }}
@@ -368,10 +368,10 @@ export function PortalShell({
             role="dialog"
             aria-modal="true"
             aria-labelledby="change-password-title"
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl"
+            className="my-auto w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
           >
             <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
-              <div>
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <h2 id="change-password-title" className="text-lg font-semibold text-slate-950">
                   Change password
                 </h2>
@@ -388,7 +388,7 @@ export function PortalShell({
                 Close
               </Button>
             </header>
-            <div className="p-5">
+            <div className="max-h-[calc(100dvh-10rem)] overflow-y-auto p-5 [overflow-wrap:anywhere]">
               <ChangePasswordForm mustChangePassword={false} />
             </div>
           </section>

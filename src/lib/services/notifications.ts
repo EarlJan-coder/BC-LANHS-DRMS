@@ -178,7 +178,7 @@ export async function getNotificationDetail(userId: string, notificationId: stri
     // Earliest-created student row, matching listPendingRegistrations: an
     // account can carry several (shared LRNs, later-linked registrar records).
     const [studentRecord] = await db
-      .select({ lrn: students.lrn, lastSchoolYearAttended: students.lastSchoolYearAttended })
+      .select({ lrn: students.lrn, studentType: students.studentType, enrollmentStatus: students.enrollmentStatus, lastSchoolYearAttended: students.lastSchoolYearAttended })
       .from(students)
       .where(eq(students.userId, registration.id))
       .orderBy(asc(students.createdAt))
@@ -190,6 +190,7 @@ export async function getNotificationDetail(userId: string, notificationId: stri
         name: [registration.firstName, registration.middleName, registration.lastName].filter(Boolean).join(" "),
         email: registration.email,
         lrn: registration.lrn?.trim() || studentRecord?.lrn?.trim() || "",
+        studentType: studentRecord?.studentType === "alumni" || studentRecord?.enrollmentStatus === "alumni" ? "Alumni" : "Student",
         lastSchoolYearAttended: studentRecord?.lastSchoolYearAttended ?? "",
         registrationStatus: registration.registrationStatus,
         createdAt: formatDateTime(registration.createdAt),

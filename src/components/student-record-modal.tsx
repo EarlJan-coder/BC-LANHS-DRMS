@@ -136,20 +136,20 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
       </Button>
 
       {open ? (
-        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setOpen(false); }}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setOpen(false); }}>
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby={`student-record-title-${student.id}`}
-            className="w-full max-w-3xl rounded-lg border border-border bg-white shadow-xl"
+            className="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border bg-white shadow-xl"
           >
-            <header className="border-b border-border px-5 py-4">
-              <h2 id={`student-record-title-${student.id}`} className="text-lg font-semibold text-slate-950">Student record</h2>
+            <header className="shrink-0 border-b border-border px-5 py-4">
+              <h2 id={`student-record-title-${student.id}`} className="break-words text-lg font-semibold text-slate-950">Student record</h2>
               <p className="mt-1 text-sm text-slate-500">Edit the student profile and account status.</p>
             </header>
 
-            <form onSubmit={save}>
-              <fieldset disabled={saving || deleting} className="grid max-h-[calc(100vh-14rem)] gap-4 overflow-y-auto px-5 py-5 sm:grid-cols-2">
+            <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
+              <fieldset disabled={saving || deleting} className="grid min-h-0 flex-1 gap-4 overflow-y-auto overscroll-contain px-5 py-5 sm:grid-cols-2">
                 <Field id={`student-lrn-${student.id}`} label="LRN" value={draft.lrn} maxLength={30} onChange={(lrn) => setDraft({ ...draft, lrn })} required />
                 <Field id={`student-first-${student.id}`} label="First name" value={draft.firstName} maxLength={100} onChange={(firstName) => setDraft({ ...draft, firstName })} required />
                 <Field id={`student-middle-${student.id}`} label="Middle name" value={draft.middleName} maxLength={100} onChange={(middleName) => setDraft({ ...draft, middleName })} />
@@ -207,7 +207,7 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
                 </div>
               </fieldset>
 
-              <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-slate-50 px-5 py-4">
+              <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border bg-slate-50 px-5 py-4">
                 <div>
                   <Button
                     type="button"

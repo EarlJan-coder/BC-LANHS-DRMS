@@ -32,6 +32,7 @@ export async function listPendingRegistrations(): Promise<PendingRegistrationVie
       userId: students.userId,
       lrn: students.lrn,
       studentType: students.studentType,
+      enrollmentStatus: students.enrollmentStatus,
       currentSchoolYear: students.currentSchoolYear,
       lastSchoolYearAttended: students.lastSchoolYearAttended,
     })
@@ -53,7 +54,7 @@ export async function listPendingRegistrations(): Promise<PendingRegistrationVie
       // users.lrn is nullable for accounts that predate it; the linked student
       // record carries the LRN for those.
       lrn: row.lrn?.trim() || student?.lrn?.trim() || "Not set",
-      studentStatus: student ? (student.studentType === "alumni" ? "Alumni" : "Student") : "Not set",
+      studentStatus: student ? (student.studentType === "alumni" || student.enrollmentStatus === "alumni" ? "Alumni" : "Student") : "Not set",
       schoolYear: (student?.studentType === "alumni" ? student.lastSchoolYearAttended : student?.currentSchoolYear)?.trim() || "Not set",
       createdAt: row.createdAt.toISOString(),
     };
@@ -66,6 +67,7 @@ type DecideRegistrationInput = {
   note: string;
   actorUserId: string;
   actorRole: UserRole;
+  lrn?: string;
 };
 
 type DecisionEffects = {
@@ -95,15 +97,40 @@ export async function decideRegistration(
     throw new AppError("This registration has already been reviewed.", 409);
   }
 
-  const [updated] = await db
-    .update(users)
-    .set({
-      registrationStatus: input.decision,
-      tokenVersion: student.tokenVersion + 1,
-      updatedAt: new Date(),
-    })
-    .where(and(eq(users.id, student.id), eq(users.registrationStatus, student.registrationStatus)))
-    .returning({ registrationStatus: users.registrationStatus });
+  const [studentRecord] = await db
+    .select({ id: students.id, lrn: students.lrn, studentType: students.studentType, enrollmentStatus: students.enrollmentStatus })
+    .from(students)
+    .where(eq(students.userId, student.id))
+    .orderBy(asc(students.createdAt))
+    .limit(1);
+  const isAlumni = studentRecord?.studentType === "alumni" || studentRecord?.enrollmentStatus === "alumni";
+  const existingLrn = student.lrn?.trim() || studentRecord?.lrn?.trim() || "";
+  const alumniLrn = input.lrn?.trim();
+  if (input.decision === "approved" && isAlumni && !existingLrn && !alumniLrn) {
+    throw new AppError("Enter the alumnus’s 12-digit LRN before approving this registration.", 400);
+  }
+  if (alumniLrn && (!isAlumni || existingLrn)) {
+    throw new AppError("An LRN can only be added here for an alumni registration without an LRN.", 400);
+  }
+
+  const updated = await db.transaction(async (tx) => {
+    const [result] = await tx
+      .update(users)
+      .set({
+        ...(alumniLrn ? { lrn: alumniLrn } : {}),
+        registrationStatus: input.decision,
+        tokenVersion: student.tokenVersion + 1,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(users.id, student.id), eq(users.registrationStatus, student.registrationStatus)))
+      .returning({ registrationStatus: users.registrationStatus });
+
+    if (!result) return null;
+    if (alumniLrn && studentRecord) {
+      await tx.update(students).set({ lrn: alumniLrn, updatedAt: new Date() }).where(eq(students.id, studentRecord.id));
+    }
+    return result;
+  });
 
   if (!updated) throw new AppError("This registration changed while it was being reviewed. Refresh and try again.", 409);
 

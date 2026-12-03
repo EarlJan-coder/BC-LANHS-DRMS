@@ -254,6 +254,7 @@ export const registrationDecisionSchema = z
   .object({
     decision: z.enum(["approved", "declined"]),
     note: z.string().trim().max(2000, "The note must be 2,000 characters or fewer.").default(""),
+    lrn: z.string().trim().regex(/^\d{12}$/, "Enter the alumnus’s 12-digit LRN.").optional(),
   })
   .superRefine((value, ctx) => {
     if (value.decision === "declined" && value.note.length === 0) {

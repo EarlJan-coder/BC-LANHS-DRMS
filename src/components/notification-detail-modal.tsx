@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/input";
+import { Input, Label, Textarea } from "@/components/ui/input";
 import { REGISTRATION_DECLINE_REASONS } from "@/lib/constants";
 import { humanizeStatus } from "@/lib/utils";
 import type { UserRole } from "@/db/schema";
@@ -27,6 +27,8 @@ export function NotificationDetailModal({
 }) {
   const [note, setNote] = useState("");
   const [confirmingDecline, setConfirmingDecline] = useState(false);
+  const [confirmingApproval, setConfirmingApproval] = useState(false);
+  const [alumniLrn, setAlumniLrn] = useState("");
   const [busy, setBusy] = useState(false);
   if (!detail) return null;
 
@@ -34,6 +36,7 @@ export function NotificationDetailModal({
   const notification = record.notification as Record<string, unknown> | undefined;
   const header = notification ?? record;
   const status = String(record.registrationStatus ?? "");
+  const needsAlumniLrn = record.studentType === "Alumni" && !String(record.lrn ?? "").trim();
   const canReview = (viewerRole === "admin" || viewerRole === "registrar") && detail.kind === "registration" && (status === "pending" || status === "declined");
 
   async function decide(decision: "approved" | "declined", reason = "") {
@@ -43,7 +46,11 @@ export function NotificationDetailModal({
       const response = await fetch(`/api/registrations/${String(record.id)}/decision`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ decision, note: decision === "declined" ? reason.trim() : note.trim() }),
+        body: JSON.stringify({
+          decision,
+          note: decision === "declined" ? reason.trim() : note.trim(),
+          ...(decision === "approved" && needsAlumniLrn ? { lrn: alumniLrn.trim() } : {}),
+        }),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -52,6 +59,7 @@ export function NotificationDetailModal({
       }
       toast.success(decision === "approved" ? "Registration approved." : "Registration declined.");
       setConfirmingDecline(false);
+      setConfirmingApproval(false);
       onDecisionComplete();
     } catch {
       toast.error("Unable to review this registration. Check your connection and try again.");
@@ -61,17 +69,18 @@ export function NotificationDetailModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="notification-detail-title" className="w-full max-w-2xl rounded-lg border border-border bg-white shadow-xl">
-        <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
-          <div>
-            <h2 id="notification-detail-title" className="text-lg font-semibold text-slate-950">{String(header.title ?? "Notification details")}</h2>
-            <p className="mt-1 text-sm text-slate-500">{String(header.message ?? "")}</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
+      <section role="dialog" aria-modal="true" aria-labelledby="notification-detail-title" className="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-white shadow-xl">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-4">
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+            <h2 id="notification-detail-title" className="break-words text-lg font-semibold text-slate-950">{String(header.title ?? "Notification details")}</h2>
+            <p className="mt-1 break-words text-sm text-slate-500">{String(header.message ?? "")}</p>
           </div>
           <Button type="button" tone="secondary" size="sm" onClick={onClose} disabled={busy}>Close</Button>
         </header>
 
-        <div className="grid gap-3 px-5 py-5 sm:grid-cols-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 [overflow-wrap:anywhere]">
+          <div className="grid gap-3 sm:grid-cols-2">
           {detail.kind === "request" ? (
             <>
               <Detail label="Tracking number" value={record.trackingNumber} />
@@ -111,20 +120,43 @@ export function NotificationDetailModal({
           {detail.kind === "message" ? (
             <p className="text-sm text-slate-700 sm:col-span-2">{String(record.message ?? "No additional details are available.")}</p>
           ) : null}
+          </div>
         </div>
 
         {canReview ? (
-          <div className="border-t border-border bg-slate-50 px-5 py-4">
+          <div className="shrink-0 border-t border-border bg-slate-50 px-5 py-4">
             <label htmlFor="notification-registration-note" className="text-sm font-medium text-slate-700">Decision note sent by email</label>
             <Textarea id="notification-registration-note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} rows={3} className="mt-2" placeholder="Optional note for the student" />
             <div className="mt-3 flex justify-end gap-2">
               {status === "pending" ? <Button type="button" tone="danger" onClick={() => setConfirmingDecline(true)} disabled={busy}>Decline</Button> : null}
-              <Button type="button" tone="success" onClick={() => decide("approved")} loading={busy} disabled={busy}>{status === "declined" ? "Restore and approve" : "Approve"}</Button>
+              <Button type="button" tone="success" onClick={() => needsAlumniLrn ? setConfirmingApproval(true) : decide("approved")} loading={busy} disabled={busy}>{status === "declined" ? "Restore and approve" : "Approve"}</Button>
             </div>
           </div>
         ) : null}
       </section>
 
+      <ConfirmDialog
+        open={confirmingApproval}
+        title="Add the alumnus’s LRN"
+        message={`Enter the 12-digit Learner Reference Number for ${String(record.name ?? "this alumnus")} to continue with approval.`}
+        confirmLabel="Save LRN and approve"
+        tone="success"
+        loading={busy}
+        confirmDisabled={!/^\d{12}$/.test(alumniLrn)}
+        onConfirm={() => decide("approved")}
+        onCancel={() => {
+          if (!busy) {
+            setConfirmingApproval(false);
+            setAlumniLrn("");
+          }
+        }}
+      >
+        <div>
+          <Label htmlFor="notification-alumni-lrn">Learner Reference Number (LRN)</Label>
+          <Input id="notification-alumni-lrn" className="mt-1" value={alumniLrn} onChange={(event) => setAlumniLrn(event.target.value.replace(/\D/g, "").slice(0, 12))} inputMode="numeric" autoComplete="off" maxLength={12} placeholder="Enter 12 digits" disabled={busy} />
+          <p className="mt-1.5 text-xs text-slate-500">Use the LRN from the alumnus’s school record.</p>
+        </div>
+      </ConfirmDialog>
       <ConfirmDialog
         open={confirmingDecline}
         title="Decline this registration?"
@@ -151,7 +183,7 @@ function Detail({ label, value }: { label: string; value: unknown }) {
   return (
     <div className="rounded-md border border-border p-3">
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 break-words text-sm text-slate-900">{text}</p>
+      <p className="mt-1 break-words text-sm text-slate-900 [overflow-wrap:anywhere]">{text}</p>
     </div>
   );
 }

@@ -12,6 +12,7 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   tone?: ButtonTone;
   loading?: boolean;
+  confirmDisabled?: boolean;
   /** When set, renders a required reason control (reject/decline flows).
    * Pass `options` for a dropdown of predefined choices — "Other" is appended
    * automatically and reveals a required text field for custom reasons. */
@@ -41,6 +42,7 @@ function ConfirmDialogPanel({
   cancelLabel = "Cancel",
   tone = "success",
   loading = false,
+  confirmDisabled = false,
   reason,
   onConfirm,
   onCancel,
@@ -65,7 +67,8 @@ function ConfirmDialogPanel({
           ? container?.querySelector<HTMLElement>("#confirm-dialog-reason-choice")
           : reasonMode === "text"
             ? container?.querySelector<HTMLElement>("#confirm-dialog-reason")
-            : container?.querySelector<HTMLButtonElement>("[data-confirm]");
+            : container?.querySelector<HTMLInputElement>("input:not([disabled])") ??
+              container?.querySelector<HTMLButtonElement>("[data-confirm]");
       target?.focus();
     }, 0);
     return () => window.clearTimeout(timer);
@@ -131,10 +134,10 @@ function ConfirmDialogPanel({
 
   const reasonRequired = Boolean(reason);
   const canConfirm =
-    !reasonRequired ||
+    !confirmDisabled && (!reasonRequired ||
     (reasonOptions
       ? selectedChoice !== "" && (!choosingOther || trimmedReason.length > 0)
-      : trimmedReason.length > 0);
+      : trimmedReason.length > 0));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -155,13 +158,13 @@ function ConfirmDialogPanel({
             <AlertTriangle className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1 pt-0.5">
-            <h2 id="confirm-dialog-title" className="text-lg font-semibold tracking-tight text-slate-950">{title}</h2>
+            <h2 id="confirm-dialog-title" className="break-words text-lg font-semibold tracking-tight text-slate-950 [overflow-wrap:anywhere]">{title}</h2>
             <p className="mt-1.5 break-words text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">{message}</p>
           </div>
         </div>
 
         {children || reason ? (
-          <div className="min-h-0 overflow-y-auto px-5 pt-4 sm:px-6">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 [overflow-wrap:anywhere] sm:px-6">
             {children}
             {reason ? (
               <div className={children ? "mt-4" : ""}>

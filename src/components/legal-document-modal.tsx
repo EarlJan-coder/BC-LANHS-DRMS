@@ -34,7 +34,7 @@ function BlockRenderer({ block }: { block: LegalBlock }) {
           {block.items.map((item) => (
             <li key={item.id} className="flex gap-2">
               <span className="shrink-0 font-medium text-slate-900">{item.id}</span>
-              <span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">
                 {item.title ? <span className="font-semibold text-slate-900">{item.title} – </span> : null}
                 {renderText(item.text)}
               </span>
@@ -126,10 +126,10 @@ export function LegalDocumentModal({ document, onClose }: { document: LegalDocum
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={introId}
-        className="flex max-h-[min(88vh,46rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="flex max-h-[min(88dvh,46rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
       >
-        <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-7">
-          <div>
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-7">
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">{document.eyebrow}</p>
             <h2 id={titleId} className="mt-1 text-xl font-semibold tracking-tight text-slate-950">
               {document.title}
@@ -148,7 +148,7 @@ export function LegalDocumentModal({ document, onClose }: { document: LegalDocum
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </header>
-        <div className="overflow-y-auto px-5 py-5 sm:px-7">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 [overflow-wrap:anywhere] sm:px-7">
           <p id={introId} className="text-sm leading-6 text-slate-600">
             {document.key === "terms"
               ? "By creating an account, you agree to these Terms and Conditions. Please read the full document before accepting it below."

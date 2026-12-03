@@ -87,7 +87,7 @@ export default async function UserManagementPage({ searchParams }: { searchParam
             {
               key: "registrationStatus",
               label: "Registration",
-              render: (row) => <div className="flex min-w-40 flex-col items-start gap-2"><StatusPill kind="registration" value={row.registrationStatus} />{row.rawRole !== "admin" && row.registrationStatus === "pending" ? <UserApprovalActions userId={row.id} registrationStatus={row.registrationStatus} /> : null}</div>,
+              render: (row) => <div className="flex min-w-40 flex-col items-start gap-2"><StatusPill kind="registration" value={row.registrationStatus} />{row.rawRole !== "admin" && row.registrationStatus === "pending" ? <UserApprovalActions userId={row.id} registrationStatus={row.registrationStatus} studentType={row.studentType} lrn={row.lrn} name={row.name} /> : null}</div>,
             },
             {
               key: "status",
