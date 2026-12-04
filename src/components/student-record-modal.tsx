@@ -350,6 +350,7 @@ function Field({
   maxLength,
   inputMode,
   pattern,
+  title,
   placeholder,
   required = false,
   onChange,
@@ -361,6 +362,7 @@ function Field({
   maxLength?: number;
   inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
   pattern?: string;
+  title?: string;
   placeholder?: string;
   required?: boolean;
   onChange: (value: string) => void;
@@ -371,7 +373,7 @@ function Field({
         {label}
         {required ? <Required /> : null}
       </Label>
-      <Input id={id} type={type} value={value} maxLength={maxLength} inputMode={inputMode} pattern={pattern} placeholder={placeholder} required={required} onChange={(event) => onChange(event.target.value)} />
+      <Input id={id} type={type} value={value} maxLength={maxLength} inputMode={inputMode} pattern={pattern} title={title} placeholder={placeholder} required={required} onChange={(event) => onChange(event.target.value)} />
     </div>
   );
 }
