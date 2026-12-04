@@ -12,8 +12,8 @@ import { LegalDocumentModal } from "@/components/legal-document-modal";
 import { PRIVACY_NOTICE, TERMS_DOCUMENT, type LegalDocumentKey } from "@/lib/legal-documents";
 import { meetsPasswordPolicy } from "@/lib/password-policy";
 import { CITY_NAMES, barangaysFor } from "@/lib/ph-address";
-import { currentSchoolYearError, isAllowedCurrentSchoolYear, latestAllowedSchoolYear } from "@/lib/school-year";
-import { sanitizePhoneInput, SUFFIX_OPTIONS } from "@/lib/form-options";
+import { currentSchoolYearError, isAllowedCurrentSchoolYear, latestAllowedSchoolYear, SCHOOL_YEAR_FORMAT_ERROR, SCHOOL_YEAR_PATTERN } from "@/lib/school-year";
+import { sanitizeNameInput, sanitizePhoneInput, SUFFIX_OPTIONS } from "@/lib/form-options";
 
 const OTHER_CITY = "__other__";
 
@@ -32,6 +32,8 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
   const [addressCity, setAddressCity] = useState("");
   const [addressBarangay, setAddressBarangay] = useState("");
   const [studentStatus, setStudentStatus] = useState("");
+  const [suffixChoice, setSuffixChoice] = useState("None");
+  const [customSuffix, setCustomSuffix] = useState("");
   const [passwordValue, setPasswordValue] = useState("");
   const [currentSchoolYear, setCurrentSchoolYear] = useState("");
   const [schoolYearError, setSchoolYearError] = useState("");
@@ -73,7 +75,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
         firstName: formData.get("firstName"),
         middleName: formData.get("middleName"),
         lastName: formData.get("lastName"),
-        suffix: formData.get("suffix"),
+        suffix: suffixChoice === "Others" ? customSuffix : suffixChoice,
         phone: formData.get("phone"),
         addressCity: customCity ? formData.get("addressCityOther") : cityChoice,
         addressCityCustom: customCity,
@@ -173,23 +175,39 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
                 <Label htmlFor="firstName">
                   First name <Required />
                 </Label>
-                <Input id="firstName" name="firstName" autoComplete="given-name" className="uppercase" autoCapitalize="characters" required maxLength={100} />
+                <Input id="firstName" name="firstName" autoComplete="given-name" className="uppercase" autoCapitalize="characters" required maxLength={100} onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="middleName">Middle name <span className="font-normal text-slate-500">(optional)</span></Label>
-                <Input id="middleName" name="middleName" autoComplete="additional-name" className="uppercase" autoCapitalize="characters" maxLength={100} />
+                <Input id="middleName" name="middleName" autoComplete="additional-name" className="uppercase" autoCapitalize="characters" maxLength={100} onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="lastName">
                   Last name <Required />
                 </Label>
-                <Input id="lastName" name="lastName" autoComplete="family-name" className="uppercase" autoCapitalize="characters" required maxLength={100} />
+                <Input id="lastName" name="lastName" autoComplete="family-name" className="uppercase" autoCapitalize="characters" required maxLength={100} onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="suffix">Suffix</Label>
-                <Select id="suffix" name="suffix" defaultValue="None" className="uppercase">
+                <Select id="suffix" name="suffix" value={suffixChoice} onChange={(event) => setSuffixChoice(event.target.value)} className="uppercase">
                   {SUFFIX_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </Select>
+                {suffixChoice === "Others" ? (
+                  <>
+                    <Label htmlFor="customSuffix">Other suffix <Required /></Label>
+                    <Input
+                      id="customSuffix"
+                      name="customSuffix"
+                      value={customSuffix}
+                      onChange={(event) => setCustomSuffix(event.target.value.slice(0, 5))}
+                      maxLength={5}
+                      pattern="[A-Za-z.'-]{1,5}"
+                      title="Use up to 5 letters, periods, or hyphens."
+                      required
+                      placeholder="Enter suffix"
+                    />
+                  </>
+                ) : null}
               </div>
             </div>
             <div className="grid gap-2">
@@ -334,7 +352,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
               {studentStatus === "alumni" ? (
                 <div className="grid gap-2 border-t border-slate-200 pt-4">
                   <Label htmlFor="lastSchoolYearAttended">Last school year attended <Required /></Label>
-                  <Input id="lastSchoolYearAttended" name="lastSchoolYearAttended" className="uppercase" autoCapitalize="characters" required maxLength={40} placeholder="2025-2026" />
+                  <Input id="lastSchoolYearAttended" name="lastSchoolYearAttended" className="uppercase" autoCapitalize="characters" required maxLength={9} pattern={SCHOOL_YEAR_PATTERN} title={SCHOOL_YEAR_FORMAT_ERROR} placeholder="2025-2026" />
                   <p className="text-xs leading-5 text-slate-500">Enter the last school year you attended at this school.</p>
                 </div>
               ) : null}

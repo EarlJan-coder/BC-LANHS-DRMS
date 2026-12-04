@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input, Label, Required, Select } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import type { UserView } from "@/lib/types";
+import { sanitizeNameInput } from "@/lib/form-options";
+import { SCHOOL_YEAR_FORMAT_ERROR, SCHOOL_YEAR_PATTERN } from "@/lib/school-year";
 
 type EditableAccount = Pick<
   UserView,
@@ -33,8 +35,8 @@ export function EditAccountModal({ account }: { account: EditableAccount }) {
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [copied, setCopied] = useState(false);
   const [email, setEmail] = useState(account.email);
-  const [firstName, setFirstName] = useState(account.firstName);
-  const [lastName, setLastName] = useState(account.lastName);
+  const [firstName, setFirstName] = useState(() => sanitizeNameInput(account.firstName));
+  const [lastName, setLastName] = useState(() => sanitizeNameInput(account.lastName));
   const initialStudentStatus = account.studentType === "Alumni"
     ? "alumni"
     : account.studentType === "Transferee" ? "transferee" : "student";
@@ -50,8 +52,8 @@ export function EditAccountModal({ account }: { account: EditableAccount }) {
 
   function show() {
     setEmail(account.email);
-    setFirstName(account.firstName);
-    setLastName(account.lastName);
+    setFirstName(sanitizeNameInput(account.firstName));
+    setLastName(sanitizeNameInput(account.lastName));
     setStudentStatus(account.studentType === "Alumni" ? "alumni" : account.studentType === "Transferee" ? "transferee" : "student");
     setLrn(account.lrn);
     setCurrentSchoolYear(account.currentSchoolYear);
@@ -133,7 +135,7 @@ export function EditAccountModal({ account }: { account: EditableAccount }) {
     try {
       await navigator.clipboard.writeText(temporaryPassword);
       setCopied(true);
-      toast.success("Copied.");
+      toast.message("Copied.");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Could not copy to clipboard.");
@@ -176,11 +178,11 @@ export function EditAccountModal({ account }: { account: EditableAccount }) {
           <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor={`account-first-${account.id}`}>First name <Required /></Label>
-              <Input id={`account-first-${account.id}`} value={firstName} onChange={(event) => setFirstName(event.target.value)} required maxLength={100} />
+              <Input id={`account-first-${account.id}`} value={firstName} onChange={(event) => setFirstName(sanitizeNameInput(event.target.value))} required maxLength={100} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor={`account-last-${account.id}`}>Last name <Required /></Label>
-              <Input id={`account-last-${account.id}`} value={lastName} onChange={(event) => setLastName(event.target.value)} required maxLength={100} />
+              <Input id={`account-last-${account.id}`} value={lastName} onChange={(event) => setLastName(sanitizeNameInput(event.target.value))} required maxLength={100} />
             </div>
             <div className="grid gap-2 sm:col-span-2">
               <Label htmlFor={`account-email-${account.id}`}>Email <Required /></Label>
@@ -229,12 +231,12 @@ export function EditAccountModal({ account }: { account: EditableAccount }) {
                 {studentStatus === "alumni" ? (
                   <>
                     <Label htmlFor={`account-last-year-${account.id}`}>Last school year attended <Required /></Label>
-                    <Input id={`account-last-year-${account.id}`} value={lastSchoolYearAttended} onChange={(event) => setLastSchoolYearAttended(event.target.value)} placeholder="2025-2026" maxLength={40} required disabled={saving} />
+                    <Input id={`account-last-year-${account.id}`} value={lastSchoolYearAttended} onChange={(event) => setLastSchoolYearAttended(event.target.value)} placeholder="2025-2026" maxLength={9} pattern={SCHOOL_YEAR_PATTERN} title={SCHOOL_YEAR_FORMAT_ERROR} required disabled={saving} />
                   </>
                 ) : (
                   <>
                     <Label htmlFor={`account-current-year-${account.id}`}>Current school year <Required /></Label>
-                    <Input id={`account-current-year-${account.id}`} value={currentSchoolYear} onChange={(event) => setCurrentSchoolYear(event.target.value)} placeholder="2026-2027" maxLength={40} required disabled={saving} />
+                    <Input id={`account-current-year-${account.id}`} value={currentSchoolYear} onChange={(event) => setCurrentSchoolYear(event.target.value)} placeholder="2026-2027" maxLength={9} pattern={SCHOOL_YEAR_PATTERN} title={SCHOOL_YEAR_FORMAT_ERROR} required disabled={saving} />
                   </>
                 )}
               </div>

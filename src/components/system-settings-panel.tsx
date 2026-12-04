@@ -2,7 +2,7 @@
 
 import { Database, Mail, Settings, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";

@@ -2,12 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Input, Label, Required, Select } from "@/components/ui/input";
 import { roleLabel } from "@/lib/utils";
-import { currentSchoolYearError, isAllowedCurrentSchoolYear, latestAllowedSchoolYear } from "@/lib/school-year";
+import { currentSchoolYearError, isAllowedCurrentSchoolYear, latestAllowedSchoolYear, SCHOOL_YEAR_FORMAT_ERROR, SCHOOL_YEAR_PATTERN } from "@/lib/school-year";
+import { sanitizeNameInput } from "@/lib/form-options";
 
 type FormState = {
   email: string;
@@ -106,7 +107,7 @@ export function AddAccountForm() {
     try {
       await navigator.clipboard.writeText(created.password);
       setCopied(true);
-      toast.success("Copied.");
+      toast.message("Copied.");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Could not copy to clipboard.");
@@ -177,7 +178,7 @@ export function AddAccountForm() {
                     id="firstName"
                     name="firstName"
                     value={form.firstName}
-                    onChange={(event) => updateField("firstName", event.target.value)}
+                    onChange={(event) => updateField("firstName", sanitizeNameInput(event.target.value))}
                     required
                     maxLength={100}
                     autoComplete="off"
@@ -189,7 +190,7 @@ export function AddAccountForm() {
                     id="lastName"
                     name="lastName"
                     value={form.lastName}
-                    onChange={(event) => updateField("lastName", event.target.value)}
+                    onChange={(event) => updateField("lastName", sanitizeNameInput(event.target.value))}
                     required
                     maxLength={100}
                     autoComplete="off"
@@ -263,7 +264,9 @@ export function AddAccountForm() {
                             value={form.lastSchoolYearAttended}
                             onChange={(event) => updateField("lastSchoolYearAttended", event.target.value)}
                             placeholder="2025-2026"
-                            maxLength={40}
+                            maxLength={9}
+                            pattern={SCHOOL_YEAR_PATTERN}
+                            title={SCHOOL_YEAR_FORMAT_ERROR}
                             required
                           />
                         </>

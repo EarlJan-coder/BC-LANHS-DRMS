@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import { ActionSuccessProvider } from "@/components/ui/action-success-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,8 +31,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full bg-background antialiased`}
     >
       <body className="min-h-full bg-background text-foreground">
-        {children}
-        <Toaster position="top-right" richColors closeButton />
+        <ActionSuccessProvider>
+          {children}
+          <Toaster position="top-right" richColors closeButton />
+        </ActionSuccessProvider>
       </body>
     </html>
   );

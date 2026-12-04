@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { Label, Required } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";

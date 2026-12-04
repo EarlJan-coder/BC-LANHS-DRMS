@@ -5,6 +5,7 @@ import { assertBodyFits, TooLongBodyError } from "@/lib/services/certificate-bod
 import type { CertTemplateKey } from "@/lib/services/certificate-layouts";
 import { renderSampleCertificate } from "@/lib/services/certificate-renderer";
 import { DEFAULT_WORDING } from "@/lib/services/certificate-wording-defaults";
+import { NAME_WITHOUT_NUMBERS } from "@/lib/form-options";
 
 const layoutKeys = Object.keys(DEFAULT_WORDING) as [CertTemplateKey, ...CertTemplateKey[]];
 const previewSchema = z.object({
@@ -13,8 +14,8 @@ const previewSchema = z.object({
   body: z.string().trim().min(1).max(4000),
   principalTitle: z.string().trim().max(120),
   registrarTitle: z.string().trim().max(120),
-  principalName: z.string().trim().max(200).optional(),
-  registrarName: z.string().trim().max(200).optional(),
+  principalName: z.string().trim().max(200).regex(NAME_WITHOUT_NUMBERS, "Names cannot contain numbers.").optional(),
+  registrarName: z.string().trim().max(200).regex(NAME_WITHOUT_NUMBERS, "Names cannot contain numbers.").optional(),
 });
 
 export async function POST(request: Request) {

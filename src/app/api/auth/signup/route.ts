@@ -6,26 +6,26 @@ import { getDb } from "@/db";
 import { students, users } from "@/db/schema";
 import { checkAuthRateLimit } from "@/lib/auth-rate-limit";
 import { composeAddress } from "@/lib/ph-address";
-import { refineAddressParts, refineLrnByStatus, refineSchoolYearStatus, strongPasswordSchema } from "@/lib/validators";
+import { refineAddressParts, refineLrnByStatus, refineSchoolYearStatus, strongPasswordSchema, suffixValueSchema } from "@/lib/validators";
 import { fanOutNewRegistrationNotification } from "@/lib/services/notifications";
 import { getSystemSettings } from "@/lib/services/system-settings";
-import { SUFFIX_VALUES } from "@/lib/form-options";
+import { NAME_WITHOUT_NUMBERS } from "@/lib/form-options";
 
 const signupSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(191),
   lrn: z.string().trim().optional(),
-  firstName: z.string().trim().min(1, "First name is required.").max(100),
-  middleName: z.string().trim().max(100).optional(),
-  lastName: z.string().trim().min(1, "Last name is required.").max(100),
-  suffix: z.enum(SUFFIX_VALUES).default("None"),
+  firstName: z.string().trim().min(1, "First name is required.").max(100).regex(NAME_WITHOUT_NUMBERS, "Names cannot contain numbers."),
+  middleName: z.string().trim().max(100).regex(NAME_WITHOUT_NUMBERS, "Names cannot contain numbers.").optional(),
+  lastName: z.string().trim().min(1, "Last name is required.").max(100).regex(NAME_WITHOUT_NUMBERS, "Names cannot contain numbers."),
+  suffix: suffixValueSchema.default(""),
   phone: z.string().trim().regex(/^(?:\+?[0-9]{7,15})?$/, "Enter 7 to 15 digits, with an optional + at the start.").optional(),
   addressCity: z.string().trim().min(1, "City is required.").max(100),
   addressCityCustom: z.boolean().optional(),
   addressBarangay: z.string().trim().min(1, "Barangay is required.").max(100),
   addressStreetLine: z.string().trim().min(1, "Street line is required.").max(500),
   studentStatus: z.enum(["student", "alumni"], { message: "Select whether you are a Student or Alumni." }),
-  currentSchoolYear: z.string().trim().max(40, "Current school year must be 40 characters or fewer."),
-  lastSchoolYearAttended: z.string().trim().max(40, "Last school year attended must be 40 characters or fewer."),
+  currentSchoolYear: z.string().trim().max(9, "Current school year must use the YYYY-YYYY format."),
+  lastSchoolYearAttended: z.string().trim().max(9, "Last school year attended must use the YYYY-YYYY format."),
   password: strongPasswordSchema,
   acceptedTerms: z.literal(true, "You must accept the Terms and Conditions to register."),
   acceptedPrivacy: z.literal(true, "You must accept the Privacy Notice to register."),
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
         firstName,
         middleName: middleName || null,
         lastName,
-        suffix: values.suffix === "None" ? null : values.suffix.toUpperCase(),
+        suffix: values.suffix ? values.suffix.toUpperCase() : null,
         email: values.email,
         contactNumber: values.phone?.toUpperCase() || null,
         address,

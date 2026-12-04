@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/input";
@@ -59,7 +59,10 @@ export function UserApprovalActions({
         toast.error(message);
         return;
       }
-      toast.success(decision === "approved" ? "Account approved." : "Account declined.");
+      toast.success(
+        decision === "approved" ? "The account has been approved and is active." : "The account has been declined.",
+        decision === "approved" ? "Account approved" : "Account declined",
+      );
       setConfirmingDecline(false);
       setConfirmingApproval(false);
       router.refresh();

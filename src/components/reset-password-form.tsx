@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 
@@ -18,7 +18,7 @@ export function ResetPasswordForm({ userId, email }: { userId: string; email: st
     try {
       await navigator.clipboard.writeText(reset.password);
       setCopied(true);
-      toast.success("Copied.");
+      toast.message("Copied.");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Could not copy to clipboard.");

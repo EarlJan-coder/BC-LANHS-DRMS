@@ -2,10 +2,11 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { documentSignatoryTemplate } from "@/db/schema";
 import { z } from "zod";
+import { NAME_WITHOUT_NUMBERS } from "@/lib/form-options";
 
 export const documentSignatoryTemplateSchema = z.object({
-  registrarName: z.string().trim().max(200, "Registrar name must be 200 characters or fewer."),
-  principalName: z.string().trim().max(200, "Principal name must be 200 characters or fewer."),
+  registrarName: z.string().trim().max(200, "Registrar name must be 200 characters or fewer.").regex(NAME_WITHOUT_NUMBERS, "Names cannot contain numbers."),
+  principalName: z.string().trim().max(200, "Principal name must be 200 characters or fewer.").regex(NAME_WITHOUT_NUMBERS, "Names cannot contain numbers."),
 });
 
 export type DocumentSignatoryTemplate = z.infer<typeof documentSignatoryTemplateSchema>;

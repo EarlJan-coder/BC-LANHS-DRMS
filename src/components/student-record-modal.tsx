@@ -3,13 +3,14 @@
 import { useEffect, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input, Label, Required, Select, Textarea } from "@/components/ui/input";
 import type { StudentView } from "@/lib/types";
 import { CITY_NAMES, barangaysFor, composeAddress, parseAddress } from "@/lib/ph-address";
-import { sanitizePhoneInput, SUFFIX_OPTIONS, suffixOptionValue } from "@/lib/form-options";
+import { sanitizeNameInput, sanitizePhoneInput, SUFFIX_OPTIONS, suffixOptionValue } from "@/lib/form-options";
+import { SCHOOL_YEAR_FORMAT_ERROR, SCHOOL_YEAR_PATTERN } from "@/lib/school-year";
 
 const OTHER_CITY = "__other__";
 
@@ -26,6 +27,7 @@ type StudentDraft = {
   middleName: string;
   lastName: string;
   suffix: string;
+  customSuffix: string;
   email: string;
   phone: string;
   addressCity: string;
@@ -43,10 +45,11 @@ function toDraft(student: StudentView): StudentDraft {
   const customAddressCity = address.city && !CITY_NAMES.includes(address.city) ? address.city : "";
   return {
     lrn: student.lrn,
-    firstName: student.firstName,
-    middleName: student.middleName,
-    lastName: student.lastName,
+    firstName: sanitizeNameInput(student.firstName),
+    middleName: sanitizeNameInput(student.middleName),
+    lastName: sanitizeNameInput(student.lastName),
     suffix: suffixOptionValue(student.suffix),
+    customSuffix: suffixOptionValue(student.suffix) === "Others" ? student.suffix.slice(0, 5) : "",
     email: student.email,
     phone: sanitizePhoneInput(student.phone),
     addressCity: customAddressCity ? OTHER_CITY : address.city,
@@ -96,7 +99,7 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
           firstName: draft.firstName,
           middleName: draft.middleName,
           lastName: draft.lastName,
-          suffix: draft.suffix,
+          suffix: draft.suffix === "Others" ? draft.customSuffix : draft.suffix,
           email: draft.email,
           contactNumber: draft.phone,
           address: composeAddress({
@@ -167,14 +170,29 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
             <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
               <fieldset disabled={saving || deleting} className="grid min-h-0 flex-1 gap-4 overflow-y-auto overscroll-contain px-5 py-5 sm:grid-cols-2">
                 <Field id={`student-lrn-${student.id}`} label="LRN" value={draft.lrn} maxLength={12} inputMode="numeric" pattern="[0-9]{12}" onChange={(lrn) => setDraft({ ...draft, lrn: lrn.replace(/\D/g, "").slice(0, 12) })} required />
-                <Field id={`student-first-${student.id}`} label="First name" value={draft.firstName} maxLength={100} onChange={(firstName) => setDraft({ ...draft, firstName })} required />
-                <Field id={`student-middle-${student.id}`} label="Middle name" value={draft.middleName} maxLength={100} onChange={(middleName) => setDraft({ ...draft, middleName })} />
-                <Field id={`student-last-${student.id}`} label="Last name" value={draft.lastName} maxLength={100} onChange={(lastName) => setDraft({ ...draft, lastName })} required />
+                <Field id={`student-first-${student.id}`} label="First name" value={draft.firstName} maxLength={100} onChange={(firstName) => setDraft({ ...draft, firstName: sanitizeNameInput(firstName) })} required />
+                <Field id={`student-middle-${student.id}`} label="Middle name" value={draft.middleName} maxLength={100} onChange={(middleName) => setDraft({ ...draft, middleName: sanitizeNameInput(middleName) })} />
+                <Field id={`student-last-${student.id}`} label="Last name" value={draft.lastName} maxLength={100} onChange={(lastName) => setDraft({ ...draft, lastName: sanitizeNameInput(lastName) })} required />
                 <div className="grid gap-2">
                   <Label htmlFor={`student-suffix-${student.id}`}>Suffix</Label>
                   <Select id={`student-suffix-${student.id}`} value={draft.suffix} onChange={(event) => setDraft({ ...draft, suffix: event.target.value })}>
                     {SUFFIX_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </Select>
+                  {draft.suffix === "Others" ? (
+                    <>
+                      <Label htmlFor={`student-custom-suffix-${student.id}`}>Other suffix <Required /></Label>
+                      <Input
+                        id={`student-custom-suffix-${student.id}`}
+                        value={draft.customSuffix}
+                        onChange={(event) => setDraft({ ...draft, customSuffix: event.target.value.slice(0, 5) })}
+                        maxLength={5}
+                        pattern="[A-Za-z.'-]{1,5}"
+                        title="Use up to 5 letters, periods, or hyphens."
+                        required
+                        placeholder="Enter suffix"
+                      />
+                    </>
+                  ) : null}
                 </div>
                 <Field id={`student-email-${student.id}`} label="Email" type="email" value={draft.email} maxLength={191} onChange={(email) => setDraft({ ...draft, email })} />
                 <Field id={`student-phone-${student.id}`} label="Phone" type="tel" value={draft.phone} maxLength={16} inputMode="tel" pattern="[+]?[0-9]{7,15}" onChange={(phone) => setDraft({ ...draft, phone: sanitizePhoneInput(phone) })} />
@@ -182,7 +200,9 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
                   id={`student-school-year-${student.id}`}
                   label="Last school year attended"
                   value={draft.lastSchoolYearAttended}
-                  maxLength={40}
+                  maxLength={9}
+                  pattern={SCHOOL_YEAR_PATTERN}
+                  title={SCHOOL_YEAR_FORMAT_ERROR}
                   placeholder="2025-2026"
                   onChange={(lastSchoolYearAttended) => setDraft({ ...draft, lastSchoolYearAttended })}
                 />

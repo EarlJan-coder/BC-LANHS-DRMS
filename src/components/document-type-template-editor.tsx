@@ -2,7 +2,7 @@
 
 import { RotateCcw, Save } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEFAULT_WORDING, PLACEHOLDER_FIELDS, type TemplateWording } from "@/lib/services/certificate-wording-defaults";

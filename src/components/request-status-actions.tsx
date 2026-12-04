@@ -3,7 +3,7 @@
 import { Check, ClipboardCheck, PackageCheck, RotateCw, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import type { RequestStatus } from "@/db/schema";

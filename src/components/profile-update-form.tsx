@@ -3,12 +3,13 @@
 import { Pencil, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Required, Select } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { CITY_NAMES, barangaysFor, parseAddress } from "@/lib/ph-address";
-import { sanitizePhoneInput, SUFFIX_OPTIONS, suffixOptionValue } from "@/lib/form-options";
+import { sanitizeNameInput, sanitizePhoneInput, SUFFIX_OPTIONS, suffixOptionValue } from "@/lib/form-options";
+import { SCHOOL_YEAR_FORMAT_ERROR, SCHOOL_YEAR_PATTERN } from "@/lib/school-year";
 
 const OTHER_CITY = "__other__";
 
@@ -39,6 +40,8 @@ export function ProfileUpdateForm({
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
+  const [suffixChoice, setSuffixChoice] = useState(suffixOptionValue(suffix));
+  const [customSuffix, setCustomSuffix] = useState(suffixOptionValue(suffix) === "Others" ? suffix.slice(0, 5) : "");
   const initialAddress = parseAddress(editableValue(address));
   const initialCityIsCustom = Boolean(initialAddress.city && !CITY_NAMES.includes(initialAddress.city));
   const [addressCity, setAddressCity] = useState(initialCityIsCustom ? OTHER_CITY : initialAddress.city);
@@ -62,6 +65,8 @@ export function ProfileUpdateForm({
     setCustomCity(latestCityIsCustom ? latestAddress.city : "");
     setAddressBarangay(latestAddress.barangay);
     setAddressStreetLine(latestAddress.streetLine);
+    setSuffixChoice(suffixOptionValue(suffix));
+    setCustomSuffix(suffixOptionValue(suffix) === "Others" ? suffix.slice(0, 5) : "");
     setFormVersion((version) => version + 1);
     setOpen(true);
   }
@@ -86,7 +91,7 @@ export function ProfileUpdateForm({
           firstName: formData.get("firstName"),
           middleName: formData.get("middleName") ?? undefined,
           lastName: formData.get("lastName"),
-          suffix: formData.get("suffix") ?? undefined,
+          suffix: suffixChoice === "Others" ? customSuffix : suffixChoice,
           contactNumber: formData.get("contactNumber") ?? undefined,
           email: formData.get("email") ?? undefined,
           lastSchoolYearAttended: formData.get("lastSchoolYearAttended") ?? undefined,
@@ -141,21 +146,37 @@ export function ProfileUpdateForm({
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-2">
                       <Label htmlFor="profile-firstName">First name <Required /></Label>
-                      <Input id="profile-firstName" name="firstName" defaultValue={firstName} maxLength={100} required />
+                      <Input id="profile-firstName" name="firstName" defaultValue={sanitizeNameInput(firstName)} maxLength={100} required onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="profile-middleName">Middle name</Label>
-                      <Input id="profile-middleName" name="middleName" defaultValue={middleName} maxLength={60} disabled={!hasStudentRecord} />
+                      <Input id="profile-middleName" name="middleName" defaultValue={sanitizeNameInput(middleName)} maxLength={60} disabled={!hasStudentRecord} onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="profile-lastName">Last name <Required /></Label>
-                      <Input id="profile-lastName" name="lastName" defaultValue={lastName} maxLength={100} required />
+                      <Input id="profile-lastName" name="lastName" defaultValue={sanitizeNameInput(lastName)} maxLength={100} required onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="profile-suffix">Suffix</Label>
-                      <Select id="profile-suffix" name="suffix" defaultValue={suffixOptionValue(suffix)} disabled={!hasStudentRecord}>
+                      <Select id="profile-suffix" name="suffix" value={suffixChoice} onChange={(event) => setSuffixChoice(event.target.value)} disabled={!hasStudentRecord}>
                         {SUFFIX_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                       </Select>
+                      {suffixChoice === "Others" ? (
+                        <>
+                          <Label htmlFor="profile-customSuffix">Other suffix <Required /></Label>
+                          <Input
+                            id="profile-customSuffix"
+                            value={customSuffix}
+                            onChange={(event) => setCustomSuffix(event.target.value.slice(0, 5))}
+                            maxLength={5}
+                            pattern="[A-Za-z.'-]{1,5}"
+                            title="Use up to 5 letters, periods, or hyphens."
+                            required
+                            disabled={!hasStudentRecord}
+                            placeholder="Enter suffix"
+                          />
+                        </>
+                      ) : null}
                     </div>
                   </div>
                   <div className="grid gap-2">
@@ -167,7 +188,9 @@ export function ProfileUpdateForm({
                       name="lastSchoolYearAttended"
                       defaultValue={editableValue(lastSchoolYearAttended)}
                       placeholder="2025-2026"
-                      maxLength={40}
+                      maxLength={9}
+                      pattern={SCHOOL_YEAR_PATTERN}
+                      title={SCHOOL_YEAR_FORMAT_ERROR}
                       required
                       disabled={!hasStudentRecord}
                     />

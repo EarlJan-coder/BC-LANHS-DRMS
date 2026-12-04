@@ -5,6 +5,7 @@ import type { CertTemplateKey } from "@/lib/services/certificate-layouts";
 import { assertBodyFits, TooLongBodyError } from "@/lib/services/certificate-body-layout";
 import { renderSampleCertificate } from "@/lib/services/certificate-renderer";
 import { DEFAULT_WORDING } from "@/lib/services/certificate-wording-defaults";
+import { NAME_WITHOUT_NUMBERS } from "@/lib/form-options";
 
 const TEMPLATE_KEYS = Object.keys(DEFAULT_WORDING) as [CertTemplateKey, ...CertTemplateKey[]];
 
@@ -20,8 +21,8 @@ const previewSchema = z.object({
     .max(4000, "Body text must be 4000 characters or fewer."),
   principalTitle: z.string().trim().max(120, "Principal title must be 120 characters or fewer."),
   registrarTitle: z.string().trim().max(120, "Registrar title must be 120 characters or fewer."),
-  principalName: z.string().trim().max(200, "Principal name must be 200 characters or fewer.").optional(),
-  registrarName: z.string().trim().max(200, "Registrar name must be 200 characters or fewer.").optional(),
+  principalName: z.string().trim().max(200, "Principal name must be 200 characters or fewer.").regex(NAME_WITHOUT_NUMBERS, "Names cannot contain numbers.").optional(),
+  registrarName: z.string().trim().max(200, "Registrar name must be 200 characters or fewer.").regex(NAME_WITHOUT_NUMBERS, "Names cannot contain numbers.").optional(),
 });
 
 export async function POST(request: Request) {

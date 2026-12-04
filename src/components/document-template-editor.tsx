@@ -2,8 +2,9 @@
 
 import { Check, FileSignature, RotateCcw, Save, ShieldCheck, UserRound } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
+import { sanitizeNameInput } from "@/lib/form-options";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -57,7 +58,10 @@ export function DocumentTemplateEditor({
   names: { registrarName: string; principalName: string };
   wording: Record<CertTemplateKey, TemplateWording>;
 }) {
-  const [names, setNames] = useState(initialNames);
+  const [names, setNames] = useState(() => ({
+    registrarName: sanitizeNameInput(initialNames.registrarName),
+    principalName: sanitizeNameInput(initialNames.principalName),
+  }));
   const [namesSaving, setNamesSaving] = useState(false);
   const [drafts, setDrafts] = useState<Record<CertTemplateKey, DraftWording>>(() => {
     const entries = TABS.map(({ key }) => [key, toDraft(wording[key])] as const);
@@ -293,7 +297,7 @@ export function DocumentTemplateEditor({
                   autoComplete="name"
                   maxLength={200}
                   value={names.principalName}
-                  onChange={(event) => setNames({ ...names, principalName: event.target.value })}
+                  onChange={(event) => setNames({ ...names, principalName: sanitizeNameInput(event.target.value) })}
                   placeholder="e.g. Maria Santos"
                 />
               </div>
@@ -304,7 +308,7 @@ export function DocumentTemplateEditor({
                   autoComplete="name"
                   maxLength={200}
                   value={names.registrarName}
-                  onChange={(event) => setNames({ ...names, registrarName: event.target.value })}
+                  onChange={(event) => setNames({ ...names, registrarName: sanitizeNameInput(event.target.value) })}
                   placeholder="e.g. Juan Dela Cruz"
                 />
               </div>

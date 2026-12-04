@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
+import { actionToast as toast } from "@/lib/action-toast";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -57,7 +57,10 @@ export function NotificationDetailModal({
         toast.error(result.error ?? "Unable to review this registration.");
         return;
       }
-      toast.success(decision === "approved" ? "Registration approved." : "Registration declined.");
+      toast.success(
+        decision === "approved" ? "Registration approved and the account is active." : "Registration declined.",
+        decision === "approved" ? "Account approved" : "Registration declined",
+      );
       setConfirmingDecline(false);
       setConfirmingApproval(false);
       onDecisionComplete();
