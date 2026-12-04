@@ -244,10 +244,10 @@ export function AddAccountForm() {
                         id="lrn"
                         name="lrn"
                         value={form.lrn}
-                        onChange={(event) => updateField("lrn", event.target.value)}
+                        onChange={(event) => updateField("lrn", event.target.value.replace(/\D/g, "").slice(0, 12))}
                         required={form.studentStatus !== "alumni"}
                         inputMode="numeric"
-                        pattern={form.studentStatus === "alumni" ? undefined : "[0-9]{12}"}
+                        pattern="[0-9]{12}"
                         minLength={form.studentStatus === "alumni" ? undefined : 12}
                         maxLength={12}
                         autoComplete="off"

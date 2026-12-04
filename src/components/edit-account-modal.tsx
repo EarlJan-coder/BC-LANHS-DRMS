@@ -215,7 +215,7 @@ export function EditAccountModal({ account }: { account: EditableAccount }) {
                 <Input
                   id={`account-lrn-${account.id}`}
                   value={lrn}
-                  onChange={(event) => setLrn(event.target.value)}
+                  onChange={(event) => setLrn(event.target.value.replace(/\D/g, "").slice(0, 12))}
                   inputMode="numeric"
                   pattern={studentStatus === "student" ? "[0-9]{12}" : "[0-9]{12}"}
                   minLength={lrn ? 12 : undefined}

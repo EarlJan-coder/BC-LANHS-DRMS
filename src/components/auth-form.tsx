@@ -13,6 +13,7 @@ import { PRIVACY_NOTICE, TERMS_DOCUMENT, type LegalDocumentKey } from "@/lib/leg
 import { meetsPasswordPolicy } from "@/lib/password-policy";
 import { CITY_NAMES, barangaysFor } from "@/lib/ph-address";
 import { currentSchoolYearError, isAllowedCurrentSchoolYear, latestAllowedSchoolYear } from "@/lib/school-year";
+import { sanitizePhoneInput, SUFFIX_OPTIONS } from "@/lib/form-options";
 
 const OTHER_CITY = "__other__";
 
@@ -187,12 +188,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
               <div className="grid gap-2">
                 <Label htmlFor="suffix">Suffix</Label>
                 <Select id="suffix" name="suffix" defaultValue="None" className="uppercase">
-                  <option value="None">None</option>
-                  <option value="Jr.">Jr.</option>
-                  <option value="Sr.">Sr.</option>
-                  <option value="II">II</option>
-                  <option value="III">III</option>
-                  <option value="IV">IV</option>
+                  {SUFFIX_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </Select>
               </div>
             </div>
@@ -204,7 +200,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
             </div>
             <div className="grid gap-2">
               <Label htmlFor="phone">Phone <span className="font-normal text-slate-500">(optional)</span></Label>
-              <Input id="phone" name="phone" type="tel" autoComplete="tel" className="uppercase" autoCapitalize="characters" maxLength={30} />
+              <Input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" pattern="[+]?[0-9]{7,15}" title="Enter 7 to 15 digits, with an optional + at the start." maxLength={16} onChange={(event) => { event.currentTarget.value = sanitizePhoneInput(event.currentTarget.value); }} />
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="grid content-start gap-2">
@@ -352,9 +348,12 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
                 name="lrn"
                 autoComplete="off"
                 inputMode="numeric"
-                pattern={studentStatus === "alumni" ? undefined : "[0-9]{12}"}
+                pattern="[0-9]{12}"
                 minLength={studentStatus === "alumni" ? undefined : 12}
                 maxLength={12}
+                onChange={(event) => {
+                  event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "").slice(0, 12);
+                }}
                 placeholder="12-digit LRN"
                 required={studentStatus !== "alumni"}
               />

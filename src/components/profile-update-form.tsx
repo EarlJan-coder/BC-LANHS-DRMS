@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Required, Select } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { CITY_NAMES, barangaysFor, parseAddress } from "@/lib/ph-address";
+import { sanitizePhoneInput, SUFFIX_OPTIONS, suffixOptionValue } from "@/lib/form-options";
 
 const OTHER_CITY = "__other__";
 
@@ -152,7 +153,9 @@ export function ProfileUpdateForm({
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="profile-suffix">Suffix</Label>
-                      <Input id="profile-suffix" name="suffix" defaultValue={suffix} maxLength={60} disabled={!hasStudentRecord} />
+                      <Select id="profile-suffix" name="suffix" defaultValue={suffixOptionValue(suffix)} disabled={!hasStudentRecord}>
+                        {SUFFIX_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                      </Select>
                     </div>
                   </div>
                   <div className="grid gap-2">
@@ -273,8 +276,13 @@ export function ProfileUpdateForm({
                     <Input
                       id="profile-contactNumber"
                       name="contactNumber"
-                      defaultValue={editableValue(contactNumber)}
-                      maxLength={30}
+                      type="tel"
+                      defaultValue={sanitizePhoneInput(editableValue(contactNumber))}
+                      inputMode="tel"
+                      pattern="[+]?[0-9]{7,15}"
+                      title="Enter 7 to 15 digits, with an optional + at the start."
+                      maxLength={16}
+                      onChange={(event) => { event.currentTarget.value = sanitizePhoneInput(event.currentTarget.value); }}
                       disabled={!hasStudentRecord}
                     />
                   </div>

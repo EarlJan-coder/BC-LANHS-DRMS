@@ -4,6 +4,15 @@ import { GRADE_LEVELS, SHS_STRANDS } from "@/lib/constants";
 import { PASSWORD_REQUIREMENTS } from "@/lib/password-policy";
 import { CITIES } from "@/lib/ph-address";
 import { currentSchoolYearError, isAllowedCurrentSchoolYear } from "@/lib/school-year";
+import { SUFFIX_VALUES } from "@/lib/form-options";
+
+const phoneNumberSchema = z
+  .string()
+  .trim()
+  .regex(/^(?:\+?[0-9]{7,15})?$/, "Enter 7 to 15 digits, with an optional + at the start.")
+  .optional();
+
+const suffixSchema = z.enum(SUFFIX_VALUES).transform((value) => value === "None" ? "" : value);
 
 /**
  * Server-side guard for the cascading City → Barangay selects. Custom city
@@ -102,10 +111,10 @@ export const profileUpdateSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required.").max(100).optional(),
   middleName: z.string().trim().max(60).optional(),
   lastName: z.string().trim().min(1, "Last name is required.").max(100).optional(),
-  suffix: z.string().trim().max(60).optional(),
+  suffix: suffixSchema.optional(),
   birthDate: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid birth date."), z.literal("")]).optional(),
   gender: z.string().trim().max(30).optional(),
-  contactNumber: z.string().trim().max(30).optional(),
+  contactNumber: phoneNumberSchema,
   email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(191).optional(),
   lastSchoolYearAttended: z
     .string()
@@ -120,13 +129,13 @@ export const profileUpdateSchema = z.object({
 }).superRefine(refineAddressParts);
 
 export const studentRecordSchema = z.object({
-  lrn: z.string().trim().min(1, "LRN is required.").max(30),
+  lrn: z.string().trim().regex(/^\d{12}$/, "Enter the student's 12-digit LRN."),
   firstName: z.string().trim().min(1, "First name is required.").max(100),
   middleName: z.string().trim().max(100).optional(),
   lastName: z.string().trim().min(1, "Last name is required.").max(100),
-  suffix: z.string().trim().max(20).optional(),
+  suffix: suffixSchema.optional(),
   email: z.union([z.string().trim().email("Enter a valid email address.").max(191), z.literal("")]).optional(),
-  contactNumber: z.string().trim().max(30).optional(),
+  contactNumber: phoneNumberSchema,
   address: z.string().trim().max(500).optional(),
   lastSchoolYearAttended: z.string().trim().max(40).optional(),
   enrollmentStatus: z.enum(["enrolled", "alumni", "transferred", "inactive"]).default("enrolled"),
@@ -185,7 +194,7 @@ export const userCreateSchema = z
     firstName: z.string().trim().min(1, "First name is required.").max(100),
     lastName: z.string().trim().min(1, "Last name is required.").max(100),
     role: z.enum(["registrar", "student"]),
-    lrn: z.string().trim().max(30).optional(),
+    lrn: z.string().trim().regex(/^\d{12}$/, "Enter a 12-digit LRN.").or(z.literal("")).optional(),
     studentStatus: z.enum(["student", "alumni"]).optional(),
     currentSchoolYear: z.string().trim().max(40, "Current school year must be 40 characters or fewer.").optional(),
     lastSchoolYearAttended: z.string().trim().max(40, "Last school year attended must be 40 characters or fewer.").optional(),
@@ -209,7 +218,7 @@ export const userAccountUpdateSchema = z
     email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(191),
     firstName: z.string().trim().min(1, "First name is required.").max(100),
     lastName: z.string().trim().min(1, "Last name is required.").max(100),
-    lrn: z.string().trim().max(30).optional(),
+    lrn: z.string().trim().regex(/^\d{12}$/, "Enter a 12-digit LRN.").or(z.literal("")).optional(),
     studentStatus: z.enum(["student", "alumni", "transferee"]).optional(),
     currentSchoolYear: z.string().trim().max(40, "Current school year must be 40 characters or fewer.").optional(),
     lastSchoolYearAttended: z.string().trim().max(40, "Last school year attended must be 40 characters or fewer.").optional(),

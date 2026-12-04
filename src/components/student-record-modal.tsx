@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input, Label, Required, Select, Textarea } from "@/components/ui/input";
 import type { StudentView } from "@/lib/types";
+import { CITY_NAMES, barangaysFor, composeAddress, parseAddress } from "@/lib/ph-address";
+import { sanitizePhoneInput, SUFFIX_OPTIONS, suffixOptionValue } from "@/lib/form-options";
+
+const OTHER_CITY = "__other__";
 
 const enrollmentOptions = [
   { value: "enrolled", label: "Enrolled" },
@@ -24,7 +28,10 @@ type StudentDraft = {
   suffix: string;
   email: string;
   phone: string;
-  address: string;
+  addressCity: string;
+  customAddressCity: string;
+  addressBarangay: string;
+  addressStreetLine: string;
   lastSchoolYearAttended: string;
   status: string;
   registrationStatus: StudentView["registrationStatus"];
@@ -32,15 +39,20 @@ type StudentDraft = {
 };
 
 function toDraft(student: StudentView): StudentDraft {
+  const address = parseAddress(student.address);
+  const customAddressCity = address.city && !CITY_NAMES.includes(address.city) ? address.city : "";
   return {
     lrn: student.lrn,
     firstName: student.firstName,
     middleName: student.middleName,
     lastName: student.lastName,
-    suffix: student.suffix,
+    suffix: suffixOptionValue(student.suffix),
     email: student.email,
-    phone: student.phone,
-    address: student.address,
+    phone: sanitizePhoneInput(student.phone),
+    addressCity: customAddressCity ? OTHER_CITY : address.city,
+    customAddressCity,
+    addressBarangay: address.barangay,
+    addressStreetLine: address.streetLine,
     lastSchoolYearAttended: student.lastSchoolYearAttended,
     status: student.status,
     registrationStatus: student.registrationStatus,
@@ -87,7 +99,11 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
           suffix: draft.suffix,
           email: draft.email,
           contactNumber: draft.phone,
-          address: draft.address,
+          address: composeAddress({
+            streetLine: draft.addressStreetLine,
+            barangay: draft.addressBarangay,
+            city: draft.addressCity === OTHER_CITY ? draft.customAddressCity : draft.addressCity,
+          }),
           lastSchoolYearAttended: draft.lastSchoolYearAttended,
           enrollmentStatus: draft.status,
           registrationStatus: draft.registrationStatus,
@@ -150,13 +166,18 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
 
             <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
               <fieldset disabled={saving || deleting} className="grid min-h-0 flex-1 gap-4 overflow-y-auto overscroll-contain px-5 py-5 sm:grid-cols-2">
-                <Field id={`student-lrn-${student.id}`} label="LRN" value={draft.lrn} maxLength={30} onChange={(lrn) => setDraft({ ...draft, lrn })} required />
+                <Field id={`student-lrn-${student.id}`} label="LRN" value={draft.lrn} maxLength={12} inputMode="numeric" pattern="[0-9]{12}" onChange={(lrn) => setDraft({ ...draft, lrn: lrn.replace(/\D/g, "").slice(0, 12) })} required />
                 <Field id={`student-first-${student.id}`} label="First name" value={draft.firstName} maxLength={100} onChange={(firstName) => setDraft({ ...draft, firstName })} required />
                 <Field id={`student-middle-${student.id}`} label="Middle name" value={draft.middleName} maxLength={100} onChange={(middleName) => setDraft({ ...draft, middleName })} />
                 <Field id={`student-last-${student.id}`} label="Last name" value={draft.lastName} maxLength={100} onChange={(lastName) => setDraft({ ...draft, lastName })} required />
-                <Field id={`student-suffix-${student.id}`} label="Suffix" value={draft.suffix} maxLength={20} onChange={(suffix) => setDraft({ ...draft, suffix })} />
+                <div className="grid gap-2">
+                  <Label htmlFor={`student-suffix-${student.id}`}>Suffix</Label>
+                  <Select id={`student-suffix-${student.id}`} value={draft.suffix} onChange={(event) => setDraft({ ...draft, suffix: event.target.value })}>
+                    {SUFFIX_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </Select>
+                </div>
                 <Field id={`student-email-${student.id}`} label="Email" type="email" value={draft.email} maxLength={191} onChange={(email) => setDraft({ ...draft, email })} />
-                <Field id={`student-phone-${student.id}`} label="Phone" type="tel" value={draft.phone} maxLength={30} onChange={(phone) => setDraft({ ...draft, phone })} />
+                <Field id={`student-phone-${student.id}`} label="Phone" type="tel" value={draft.phone} maxLength={16} inputMode="tel" pattern="[+]?[0-9]{7,15}" onChange={(phone) => setDraft({ ...draft, phone: sanitizePhoneInput(phone) })} />
                 <Field
                   id={`student-school-year-${student.id}`}
                   label="Last school year attended"
@@ -201,9 +222,64 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
                     />
                   </div>
                 ) : null}
-                <div className="grid gap-2 sm:col-span-2">
-                  <Label htmlFor={`student-address-${student.id}`}>Address</Label>
-                  <Textarea id={`student-address-${student.id}`} value={draft.address} onChange={(event) => setDraft({ ...draft, address: event.target.value })} maxLength={500} rows={3} />
+                <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+                  <div className="grid gap-2">
+                    <Label htmlFor={`student-address-city-${student.id}`}>City / municipality</Label>
+                    <Select
+                      id={`student-address-city-${student.id}`}
+                      value={draft.addressCity}
+                      onChange={(event) => setDraft({ ...draft, addressCity: event.target.value, customAddressCity: "", addressBarangay: "" })}
+                    >
+                      <option value="">Select a city</option>
+                      {CITY_NAMES.map((city) => <option key={city} value={city}>{city}</option>)}
+                      <option value={OTHER_CITY}>Other</option>
+                    </Select>
+                    {draft.addressCity === OTHER_CITY ? (
+                      <>
+                        <Label htmlFor={`student-address-custom-city-${student.id}`}>City / municipality</Label>
+                        <Input
+                          id={`student-address-custom-city-${student.id}`}
+                          value={draft.customAddressCity}
+                          onChange={(event) => setDraft({ ...draft, customAddressCity: event.target.value })}
+                          maxLength={100}
+                          placeholder="Enter city or municipality"
+                        />
+                      </>
+                    ) : null}
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor={`student-address-barangay-${student.id}`}>Barangay</Label>
+                    {draft.addressCity === OTHER_CITY ? (
+                      <Input
+                        id={`student-address-barangay-${student.id}`}
+                        value={draft.addressBarangay}
+                        onChange={(event) => setDraft({ ...draft, addressBarangay: event.target.value })}
+                        maxLength={100}
+                        placeholder="Enter barangay"
+                      />
+                    ) : (
+                      <Select
+                        id={`student-address-barangay-${student.id}`}
+                        value={draft.addressBarangay}
+                        disabled={!draft.addressCity}
+                        onChange={(event) => setDraft({ ...draft, addressBarangay: event.target.value })}
+                      >
+                        <option value="">Select a barangay</option>
+                        {barangaysFor(draft.addressCity).map((barangay) => <option key={barangay} value={barangay}>{barangay}</option>)}
+                      </Select>
+                    )}
+                  </div>
+                  <div className="grid gap-2 sm:col-span-2">
+                    <Label htmlFor={`student-address-street-${student.id}`}>House no. / street</Label>
+                    <Input
+                      id={`student-address-street-${student.id}`}
+                      value={draft.addressStreetLine}
+                      onChange={(event) => setDraft({ ...draft, addressStreetLine: event.target.value })}
+                      maxLength={500}
+                      autoComplete="address-line1"
+                      placeholder="123 Mabini St."
+                    />
+                  </div>
                 </div>
               </fieldset>
 
@@ -252,6 +328,8 @@ function Field({
   type = "text",
   value,
   maxLength,
+  inputMode,
+  pattern,
   placeholder,
   required = false,
   onChange,
@@ -261,6 +339,8 @@ function Field({
   type?: string;
   value: string;
   maxLength?: number;
+  inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
+  pattern?: string;
   placeholder?: string;
   required?: boolean;
   onChange: (value: string) => void;
@@ -271,7 +351,7 @@ function Field({
         {label}
         {required ? <Required /> : null}
       </Label>
-      <Input id={id} type={type} value={value} maxLength={maxLength} placeholder={placeholder} required={required} onChange={(event) => onChange(event.target.value)} />
+      <Input id={id} type={type} value={value} maxLength={maxLength} inputMode={inputMode} pattern={pattern} placeholder={placeholder} required={required} onChange={(event) => onChange(event.target.value)} />
     </div>
   );
 }

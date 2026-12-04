@@ -9,6 +9,7 @@ import { composeAddress } from "@/lib/ph-address";
 import { refineAddressParts, refineLrnByStatus, refineSchoolYearStatus, strongPasswordSchema } from "@/lib/validators";
 import { fanOutNewRegistrationNotification } from "@/lib/services/notifications";
 import { getSystemSettings } from "@/lib/services/system-settings";
+import { SUFFIX_VALUES } from "@/lib/form-options";
 
 const signupSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(191),
@@ -16,8 +17,8 @@ const signupSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required.").max(100),
   middleName: z.string().trim().max(100).optional(),
   lastName: z.string().trim().min(1, "Last name is required.").max(100),
-  suffix: z.enum(["None", "Jr.", "Sr.", "II", "III", "IV"]).default("None"),
-  phone: z.string().trim().max(30).optional(),
+  suffix: z.enum(SUFFIX_VALUES).default("None"),
+  phone: z.string().trim().regex(/^(?:\+?[0-9]{7,15})?$/, "Enter 7 to 15 digits, with an optional + at the start.").optional(),
   addressCity: z.string().trim().min(1, "City is required.").max(100),
   addressCityCustom: z.boolean().optional(),
   addressBarangay: z.string().trim().min(1, "Barangay is required.").max(100),
