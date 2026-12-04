@@ -37,12 +37,17 @@ export function DataTable<T>({
         ) : null}
         <TableSearch label={title ? `Search ${title}` : undefined} />
       </div>
-      <div className="overflow-x-auto">
+      <div
+        className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
+        role="region"
+        aria-label={title ? `${title} table` : "Data table"}
+        tabIndex={0}
+      >
         <table className="min-w-full divide-y divide-slate-100 text-sm">
           <thead className="bg-slate-50/80">
             <tr>
               {columns.map((column) => (
-                <th key={column.key} className="whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <th key={column.key} scope="col" className="whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   {column.label}
                 </th>
               ))}

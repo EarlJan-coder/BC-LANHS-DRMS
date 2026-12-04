@@ -171,23 +171,23 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
         {isSignup ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="firstName">
                   First name <Required />
                 </Label>
                 <Input id="firstName" name="firstName" autoComplete="given-name" className="uppercase" autoCapitalize="characters" required maxLength={100} onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
               </div>
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="middleName">Middle name <span className="font-normal text-slate-500">(optional)</span></Label>
                 <Input id="middleName" name="middleName" autoComplete="additional-name" className="uppercase" autoCapitalize="characters" maxLength={100} onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
               </div>
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="lastName">
                   Last name <Required />
                 </Label>
                 <Input id="lastName" name="lastName" autoComplete="family-name" className="uppercase" autoCapitalize="characters" required maxLength={100} onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
               </div>
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="suffix">Suffix</Label>
                 <Select id="suffix" name="suffix" value={suffixChoice} onChange={(event) => setSuffixChoice(event.target.value)} className="uppercase">
                   {SUFFIX_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -214,7 +214,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
               <Label htmlFor="email">
                 Email <Required />
               </Label>
-              <Input id="email" name="email" type="email" autoComplete="email" required maxLength={191} />
+              <Input id="email" name="email" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required maxLength={191} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="phone">Phone <span className="font-normal text-slate-500">(optional)</span></Label>
@@ -383,7 +383,7 @@ export function AuthForm({ mode, next }: { mode: AuthFormMode; next?: string }) 
             <Label htmlFor="identifier">
               Email or LRN <Required />
             </Label>
-            <Input id="identifier" name="identifier" autoComplete="username" maxLength={191} required />
+            <Input id="identifier" name="identifier" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={191} required />
             <p className="text-xs text-slate-500">Use your email if multiple accounts share an LRN.</p>
           </div>
         )}

@@ -144,19 +144,19 @@ export function ProfileUpdateForm({
               <fieldset disabled={saving} className="contents">
                 <div className="grid gap-4">
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="grid gap-2">
+                    <div className="grid content-start gap-2">
                       <Label htmlFor="profile-firstName">First name <Required /></Label>
                       <Input id="profile-firstName" name="firstName" defaultValue={sanitizeNameInput(firstName)} maxLength={100} required onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
                     </div>
-                    <div className="grid gap-2">
+                    <div className="grid content-start gap-2">
                       <Label htmlFor="profile-middleName">Middle name</Label>
                       <Input id="profile-middleName" name="middleName" defaultValue={sanitizeNameInput(middleName)} maxLength={60} disabled={!hasStudentRecord} onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
                     </div>
-                    <div className="grid gap-2">
+                    <div className="grid content-start gap-2">
                       <Label htmlFor="profile-lastName">Last name <Required /></Label>
                       <Input id="profile-lastName" name="lastName" defaultValue={sanitizeNameInput(lastName)} maxLength={100} required onChange={(event) => { event.currentTarget.value = sanitizeNameInput(event.currentTarget.value); }} />
                     </div>
-                    <div className="grid gap-2">
+                    <div className="grid content-start gap-2">
                       <Label htmlFor="profile-suffix">Suffix</Label>
                       <Select id="profile-suffix" name="suffix" value={suffixChoice} onChange={(event) => setSuffixChoice(event.target.value)} disabled={!hasStudentRecord}>
                         {SUFFIX_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

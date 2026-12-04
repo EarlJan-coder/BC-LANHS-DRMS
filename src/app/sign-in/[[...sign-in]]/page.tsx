@@ -12,7 +12,7 @@ export default async function SignInPage({
   const redirectTo = sanitizeRedirectPath(next);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center">
           <AppLogo />

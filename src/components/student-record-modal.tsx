@@ -173,7 +173,7 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
                 <Field id={`student-first-${student.id}`} label="First name" value={draft.firstName} maxLength={100} onChange={(firstName) => setDraft({ ...draft, firstName: sanitizeNameInput(firstName) })} required />
                 <Field id={`student-middle-${student.id}`} label="Middle name" value={draft.middleName} maxLength={100} onChange={(middleName) => setDraft({ ...draft, middleName: sanitizeNameInput(middleName) })} />
                 <Field id={`student-last-${student.id}`} label="Last name" value={draft.lastName} maxLength={100} onChange={(lastName) => setDraft({ ...draft, lastName: sanitizeNameInput(lastName) })} required />
-                <div className="grid gap-2">
+                <div className="grid content-start gap-2">
                   <Label htmlFor={`student-suffix-${student.id}`}>Suffix</Label>
                   <Select id={`student-suffix-${student.id}`} value={draft.suffix} onChange={(event) => setDraft({ ...draft, suffix: event.target.value })}>
                     {SUFFIX_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -206,13 +206,13 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
                   placeholder="2025-2026"
                   onChange={(lastSchoolYearAttended) => setDraft({ ...draft, lastSchoolYearAttended })}
                 />
-                <div className="grid gap-2">
+                <div className="grid content-start gap-2">
                   <Label htmlFor={`student-status-${student.id}`}>Student status</Label>
                   <Select id={`student-status-${student.id}`} value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value })}>
                     {enrollmentOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </Select>
                 </div>
-                <div className="grid gap-2">
+                <div className="grid content-start gap-2">
                   <Label htmlFor={`student-account-status-${student.id}`}>Account</Label>
                   <Select
                     id={`student-account-status-${student.id}`}
@@ -243,7 +243,7 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
                   </div>
                 ) : null}
                 <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
-                  <div className="grid gap-2">
+                  <div className="grid content-start gap-2">
                     <Label htmlFor={`student-address-city-${student.id}`}>City / municipality</Label>
                     <Select
                       id={`student-address-city-${student.id}`}
@@ -267,7 +267,7 @@ export function StudentRecordModal({ student }: { student: StudentView }) {
                       </>
                     ) : null}
                   </div>
-                  <div className="grid gap-2">
+                  <div className="grid content-start gap-2">
                     <Label htmlFor={`student-address-barangay-${student.id}`}>Barangay</Label>
                     {draft.addressCity === OTHER_CITY ? (
                       <Input
@@ -368,7 +368,7 @@ function Field({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid content-start gap-2">
       <Label htmlFor={id}>
         {label}
         {required ? <Required /> : null}

@@ -99,7 +99,6 @@ function HeaderSearchForm({ role, defaultValue = "" }: { role: DashboardRole; de
             maxLength={200}
             name="q"
             defaultValue={defaultValue}
-            autoFocus
             placeholder="Search records, requests, students"
             aria-label="Search records, requests, students"
             className={cn("w-full min-w-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500", isPending && "ml-2")}
@@ -169,6 +168,8 @@ export function PortalShell({
   const changePasswordRef = useRef<HTMLElement>(null);
   const globalSearchRef = useRef<HTMLDivElement>(null);
   const searchToggleRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuToggleRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLElement>(null);
 
   // While the change-password modal is open: Escape closes it and focus moves
   // to its first field (matching ConfirmDialog's keyboard behavior).
@@ -206,7 +207,40 @@ export function PortalShell({
   }, [searchOpen]);
 
   const toggleMobileMenu = () => setMobileMenuOpen((prev) => !prev);
-  const closeMobileMenu = () => setMobileMenuOpen(false);
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    window.requestAnimationFrame(() => mobileMenuToggleRef.current?.focus());
+  };
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const firstLink = mobileMenuRef.current?.querySelector<HTMLElement>("a[href]");
+    firstLink?.focus();
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        window.requestAnimationFrame(() => mobileMenuToggleRef.current?.focus());
+        return;
+      }
+      if (event.key === "Tab") {
+        const focusable = mobileMenuRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   async function signOut() {
     setSigningOut(true);
@@ -219,7 +253,7 @@ export function PortalShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f7fb]">
+    <div className="min-h-dvh bg-[#f5f7fb]">
       {/* ── Desktop sidebar ── */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-slate-200/80 bg-white lg:flex">
         <div className="flex h-[76px] items-center border-b border-slate-100 px-5">
@@ -283,11 +317,16 @@ export function PortalShell({
         />
       )}
       <aside
+        ref={mobileMenuRef}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white shadow-2xl shadow-slate-950/10 transform transition-transform duration-200 ease-in-out lg:hidden",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full",
         )}
+        role="dialog"
         aria-label="Mobile navigation"
+        aria-modal={mobileMenuOpen || undefined}
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-slate-100 px-5">
           <AppLogo />
@@ -397,11 +436,12 @@ export function PortalShell({
       ) : null}
 
       {/* ── Main content area ── */}
-      <div className="lg:pl-72">
+      <div className="lg:pl-72" inert={mobileMenuOpen}>
         <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
           {/* Top row: mobile toggle · logo · role label · notification bell */}
           <div className="mx-auto flex h-16 max-w-[1680px] items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
+              ref={mobileMenuToggleRef}
               type="button"
               className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 lg:hidden"
               aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}

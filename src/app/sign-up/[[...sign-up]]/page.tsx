@@ -4,7 +4,7 @@ import { PendingLink } from "@/components/ui/pending-link";
 
 export default function SignUpPage() {
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 sm:py-12">
+    <main className="min-h-dvh bg-slate-50 px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto w-full max-w-3xl">
         <header className="mb-8 flex flex-col items-center gap-6">
           <AppLogo />

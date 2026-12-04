@@ -58,7 +58,7 @@ export default async function Home() {
   await connection();
 
   return (
-    <main className="overflow-hidden bg-[#fbf9f7] text-slate-950">
+    <main className="overflow-x-clip bg-[#fbf9f7] text-slate-950">
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-[#fffdfa]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <AppLogo />
