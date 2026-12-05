@@ -11,6 +11,7 @@ export type TableColumn = {
 export type TableTheme = {
   headerBackground?: ReturnType<typeof rgb>;
   headerText?: ReturnType<typeof rgb>;
+  headerRule?: ReturnType<typeof rgb>;
   rowBackground?: ReturnType<typeof rgb>;
   altRowBackground?: ReturnType<typeof rgb>;
   border?: ReturnType<typeof rgb>;
@@ -21,6 +22,7 @@ export type TableTheme = {
 const DEFAULT_THEME: Required<TableTheme> = {
   headerBackground: rgb(0.957, 0.906, 0.906),
   headerText: BRAND_RED,
+  headerRule: BRAND_RED,
   rowBackground: rgb(1, 1, 1),
   altRowBackground: rgb(0.98, 0.98, 0.988),
   border: LIGHT_BORDER,
@@ -143,7 +145,7 @@ export function drawTable(options: TableDrawOptions): TableDrawResult {
       start: { x: options.x, y: headerBottomY },
       end: { x: options.x + totalWidth, y: headerBottomY },
       thickness: 1,
-      color: BRAND_RED,
+      color: theme.headerRule,
     });
   };
 

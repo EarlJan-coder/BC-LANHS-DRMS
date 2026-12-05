@@ -1,6 +1,8 @@
 import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import type { PDFFont, PDFPage } from "pdf-lib";
+import type { PDFFont, PDFImage, PDFPage } from "pdf-lib";
 import { getDb } from "@/db";
 import type { AuditTrailView } from "@/lib/types";
 import { listAuditTrailViews } from "@/lib/services/live-data";
@@ -12,7 +14,7 @@ import {
   students,
   type RequestStatus,
 } from "@/db/schema";
-import { GRADE_LEVELS, SCHOOL_NAME } from "@/lib/constants";
+import { GRADE_LEVELS, SCHOOL_ADDRESS, SCHOOL_NAME } from "@/lib/constants";
 import {
   BRAND_RED,
   DARK_TEXT,
@@ -391,6 +393,142 @@ const CONT_TABLE_TOP = 772;
 const TABLE_BOTTOM = 150;
 const CONTENT_LEFT = 50;
 
+const REPORT_PAGE_WIDTH = PAGE_HEIGHT;
+const REPORT_PAGE_HEIGHT = PAGE_WIDTH;
+const REPORT_MARGIN = 36;
+const REPORT_CONTENT_WIDTH = REPORT_PAGE_WIDTH - REPORT_MARGIN * 2;
+const REPORT_ACCENT = rgb(0.29, 0.34, 0.39);
+const REPORT_HEADER_BACKGROUND = rgb(0.94, 0.95, 0.955);
+const REPORT_BORDER = rgb(0.87, 0.89, 0.9);
+const REPORT_TABLE_BOTTOM = 136;
+const REPORT_TABLE_TOP = 350;
+const REPORT_CONTINUATION_TOP = 526;
+
+async function embedDepedSeal(pdf: PDFDocument) {
+  try {
+    return await pdf.embedPng(await readFile(join(process.cwd(), "public", "pdf-assets", "deped-seal.png")));
+  } catch {
+    return null;
+  }
+}
+
+function drawReportCenteredText(
+  page: PDFPage,
+  text: string,
+  y: number,
+  font: PDFFont,
+  size: number,
+  color = DARK_TEXT,
+) {
+  const width = font.widthOfTextAtSize(text, size);
+  page.drawText(text, {
+    x: Math.max(REPORT_MARGIN, (REPORT_PAGE_WIDTH - width) / 2),
+    y,
+    size,
+    font,
+    color,
+  });
+}
+
+function drawReportHeader(
+  page: PDFPage,
+  schoolLogo: PDFImage | null,
+  depedSeal: PDFImage | null,
+  regular: PDFFont,
+  bold: PDFFont,
+  continuationTitle?: string,
+) {
+  const logoSize = continuationTitle ? 36 : 52;
+  const logoY = REPORT_PAGE_HEIGHT - logoSize - (continuationTitle ? 8 : 12);
+  const logoCenterOffset = continuationTitle ? 140 : 154;
+  const schoolX = REPORT_PAGE_WIDTH / 2 - logoCenterOffset - logoSize / 2;
+  const depedX = REPORT_PAGE_WIDTH / 2 + logoCenterOffset - logoSize / 2;
+
+  if (schoolLogo) page.drawImage(schoolLogo, { x: schoolX, y: logoY, width: logoSize, height: logoSize });
+  if (depedSeal) page.drawImage(depedSeal, { x: depedX, y: logoY, width: logoSize, height: logoSize });
+
+  if (continuationTitle) {
+    drawReportCenteredText(page, SCHOOL_NAME, REPORT_PAGE_HEIGHT - 19, bold, 10, REPORT_ACCENT);
+    drawReportCenteredText(page, continuationTitle, REPORT_PAGE_HEIGHT - 35, regular, 9, DARK_TEXT);
+    page.drawLine({
+      start: { x: REPORT_MARGIN, y: REPORT_PAGE_HEIGHT - 50 },
+      end: { x: REPORT_PAGE_WIDTH - REPORT_MARGIN, y: REPORT_PAGE_HEIGHT - 50 },
+      thickness: 1.1,
+      color: REPORT_ACCENT,
+    });
+    return;
+  }
+
+  drawReportCenteredText(page, "Republic of the Philippines", REPORT_PAGE_HEIGHT - 27, regular, 9, MUTED_TEXT);
+  drawReportCenteredText(page, "Department of Education", REPORT_PAGE_HEIGHT - 42, bold, 10, DARK_TEXT);
+  drawReportCenteredText(page, SCHOOL_NAME, REPORT_PAGE_HEIGHT - 60, bold, 14, REPORT_ACCENT);
+  drawReportCenteredText(page, SCHOOL_ADDRESS, REPORT_PAGE_HEIGHT - 75, regular, 8, MUTED_TEXT);
+  page.drawLine({
+    start: { x: REPORT_MARGIN, y: REPORT_PAGE_HEIGHT - 88 },
+    end: { x: REPORT_PAGE_WIDTH - REPORT_MARGIN, y: REPORT_PAGE_HEIGHT - 88 },
+    thickness: 1.2,
+    color: REPORT_ACCENT,
+  });
+}
+
+function drawReportContinuationHeader(
+  page: PDFPage,
+  schoolLogo: PDFImage | null,
+  depedSeal: PDFImage | null,
+  regular: PDFFont,
+  bold: PDFFont,
+  title: string,
+) {
+  drawReportHeader(page, schoolLogo, depedSeal, regular, bold, title);
+}
+
+function drawReportWatermark(page: PDFPage, logo: PDFImage | null) {
+  if (!logo) return;
+  const size = 210;
+  page.drawImage(logo, {
+    x: (REPORT_PAGE_WIDTH - size) / 2,
+    y: (REPORT_PAGE_HEIGHT - size) / 2 - 10,
+    width: size,
+    height: size,
+    opacity: 0.02,
+  });
+}
+
+function drawReportSignature(page: PDFPage, y: number, regular: PDFFont) {
+  const signatures = [
+    { startX: REPORT_MARGIN + 30, endX: REPORT_MARGIN + 190, label: "Prepared by" },
+    { startX: REPORT_PAGE_WIDTH - REPORT_MARGIN - 190, endX: REPORT_PAGE_WIDTH - REPORT_MARGIN - 30, label: "Registrar" },
+  ];
+  for (const signature of signatures) {
+    page.drawLine({
+      start: { x: signature.startX, y },
+      end: { x: signature.endX, y },
+      thickness: 0.8,
+      color: DARK_TEXT,
+    });
+    const labelWidth = regular.widthOfTextAtSize(signature.label, 9);
+    page.drawText(signature.label, {
+      x: signature.startX + (signature.endX - signature.startX - labelWidth) / 2,
+      y: y - 13,
+      size: 9,
+      font: regular,
+      color: MUTED_TEXT,
+    });
+  }
+}
+
+function fitReportColumns(columns: TableColumn[]) {
+  const naturalWidth = columns.reduce((sum, column) => sum + column.width, 0);
+  const scale = REPORT_CONTENT_WIDTH / naturalWidth;
+  return columns.map((column, index) => ({
+    ...column,
+    width:
+      index === columns.length - 1
+        ? REPORT_CONTENT_WIDTH - columns.slice(0, -1).reduce((sum, item) => sum + item.width * scale, 0)
+        : column.width * scale,
+  }));
+}
+
 function drawContinuationHeader(page: PDFPage, bold: PDFFont, title: string) {
   page.drawText(SCHOOL_NAME, { x: CONTENT_LEFT, y: 806, size: 11, font: bold, color: BRAND_RED });
   const titleWidth = bold.widthOfTextAtSize(title, 9);
@@ -415,17 +553,17 @@ export async function renderReportPdf(
     pdfDoc.embedFont(StandardFonts.HelveticaBold),
   ]);
   const logo = await embedSchoolLogo(pdfDoc);
+  const depedSeal = await embedDepedSeal(pdfDoc);
 
-  const page = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+  const page = pdfDoc.addPage([REPORT_PAGE_WIDTH, REPORT_PAGE_HEIGHT]);
 
-  // Page 1 branded header + title block (mirrors the documents interface).
-  drawDocumentHeader(page, logo, regular, bold);
-  drawCenteredText(page, data.reportTitle, 684, bold, 18, BRAND_RED);
-  drawCenteredText(page, `${SCHOOL_NAME} · Registrar`, 666, regular, 9, MUTED_TEXT);
+  drawReportHeader(page, logo, depedSeal, regular, bold);
+  drawReportCenteredText(page, data.reportTitle, 478, bold, 18, REPORT_ACCENT);
+  drawReportCenteredText(page, `${SCHOOL_NAME} · Registrar`, 462, regular, 9, MUTED_TEXT);
 
-  const metaY = 646;
+  const metaY = 442;
   page.drawText(`Coverage period: ${data.periodLabel}`, {
-    x: CONTENT_LEFT,
+    x: REPORT_MARGIN,
     y: metaY,
     size: 9,
     font: regular,
@@ -433,7 +571,7 @@ export async function renderReportPdf(
   });
   const generatedLabel = `Generated: ${formatReportDateTime(new Date())}`;
   page.drawText(generatedLabel, {
-    x: 545 - regular.widthOfTextAtSize(generatedLabel, 9),
+    x: REPORT_PAGE_WIDTH - REPORT_MARGIN - regular.widthOfTextAtSize(generatedLabel, 9),
     y: metaY,
     size: 9,
     font: regular,
@@ -441,95 +579,84 @@ export async function renderReportPdf(
   });
 
   // Summary box.
-  const boxTop = 630;
-  const boxHeight = 66;
+  const boxTop = 425;
+  const boxHeight = 50;
   page.drawRectangle({
-    x: CONTENT_LEFT,
+    x: REPORT_MARGIN,
     y: boxTop - boxHeight,
-    width: 495,
+    width: REPORT_CONTENT_WIDTH,
     height: boxHeight,
-    color: rgb(1, 1, 1),
-    borderColor: BRAND_RED,
-    borderWidth: 0.8,
+    color: rgb(0.965, 0.97, 0.972),
   });
   const countLabel = "TOTAL RECORDS IN PERIOD";
   page.drawText(countLabel, {
-    x: 64,
-    y: boxTop - 22,
+    x: REPORT_MARGIN + 14,
+    y: boxTop - 18,
     size: 8,
     font: regular,
     color: MUTED_TEXT,
   });
   page.drawText(String(data.total), {
-    x: 64,
-    y: boxTop - 54,
-    size: 26,
+    x: REPORT_MARGIN + 14,
+    y: boxTop - 42,
+    size: 23,
     font: bold,
-    color: BRAND_RED,
+    color: REPORT_ACCENT,
   });
-  // Anchor the heading clear of the count label: at 8pt the label runs to
-  // ~x=179, so a fixed x=175 used to collide with it.
-  const headingX = 64 + regular.widthOfTextAtSize(countLabel, 8) + 24;
-  page.drawText(data.helper, { x: headingX, y: boxTop - 30, size: 11, font: bold, color: DARK_TEXT });
+  const headingX = REPORT_MARGIN + 178;
+  page.drawText(data.helper, { x: headingX, y: boxTop - 23, size: 11, font: bold, color: DARK_TEXT });
   page.drawText(data.periodNoun.charAt(0).toUpperCase() + data.periodNoun.slice(1), {
     x: headingX,
-    y: boxTop - 48,
+    y: boxTop - 39,
     size: 9,
     font: regular,
     color: MUTED_TEXT,
   });
 
+  const reportColumns = fitReportColumns(data.columns);
   const result = drawTable({
     currentPage: page,
-    x: CONTENT_LEFT,
-    top: PAGE1_TABLE_TOP,
-    bottom: TABLE_BOTTOM,
-    columns: data.columns,
+    x: REPORT_MARGIN,
+    top: REPORT_TABLE_TOP,
+    bottom: REPORT_TABLE_BOTTOM,
+    columns: reportColumns,
     rows: data.rows,
     regular,
     bold,
+    theme: {
+      headerBackground: REPORT_HEADER_BACKGROUND,
+      headerText: REPORT_ACCENT,
+      headerRule: REPORT_ACCENT,
+      border: REPORT_BORDER,
+      altRowBackground: rgb(0.975, 0.978, 0.98),
+    },
     onNewPage: () => {
-      const next = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
-      drawContinuationHeader(next, bold, data.reportTitle);
-      return { page: next, top: CONT_TABLE_TOP };
+      const next = pdfDoc.addPage([REPORT_PAGE_WIDTH, REPORT_PAGE_HEIGHT]);
+      drawReportContinuationHeader(next, logo, depedSeal, regular, bold, data.reportTitle);
+      return { page: next, top: REPORT_CONTINUATION_TOP };
     },
     emptyLabel: "No records for the selected period.",
   });
 
-  // Signature block pinned to the bottom of the last page (matches the slip).
+  // Keep the signature lines low so a signer has room above each line.
   const lastPage = result.page;
-  drawSignatureLine(
-    lastPage,
-    70,
-    215,
-    "Prepared by",
-    70 + (145 - regular.widthOfTextAtSize("Prepared by", 9)) / 2,
-    regular,
-  );
-  drawSignatureLine(
-    lastPage,
-    300,
-    465,
-    "Registrar",
-    300 + (165 - regular.widthOfTextAtSize("Registrar", 9)) / 2,
-    regular,
-  );
+  drawReportSignature(lastPage, 110, regular);
 
-  // Footer + watermark on every page.
+  // Footer + subtle school watermark on every page.
   const pages = pdfDoc.getPages();
   const footerNote = `Generated by LANHS DRMS \u00b7 ${data.reportTitle}`;
   for (let index = 0; index < pages.length; index += 1) {
     const current = pages[index];
-    drawWatermark(current, logo);
+    drawReportWatermark(current, logo);
     current.drawText(footerNote, {
-      x: CONTENT_LEFT,
+      x: REPORT_MARGIN,
       y: 62,
       size: 8,
       font: regular,
       color: MUTED_TEXT,
     });
     current.drawText(`Coverage period: ${data.periodLabel}`, {
-      x: CONTENT_LEFT,
+      x: REPORT_MARGIN,
       y: 46,
       size: 8,
       font: regular,
@@ -537,14 +664,14 @@ export async function renderReportPdf(
     });
     const pageLabel = `Page ${index + 1} of ${pages.length}`;
     current.drawText(pageLabel, {
-      x: 545 - bold.widthOfTextAtSize(pageLabel, 8),
+      x: REPORT_PAGE_WIDTH - REPORT_MARGIN - bold.widthOfTextAtSize(pageLabel, 8),
       y: 46,
       size: 8,
       font: bold,
       color: MUTED_TEXT,
     });
     current.drawText(appUrl(), {
-      x: CONTENT_LEFT,
+      x: REPORT_MARGIN,
       y: 32,
       size: 7,
       font: regular,
